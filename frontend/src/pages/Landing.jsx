@@ -140,7 +140,7 @@ const Landing = () => {
   const trustLine = (
     <p className="f-trust">
       <Lock size={13} aria-hidden="true" />
-      <span>سري تماماً · بدون التزام · عدد محدود من الأماكن الشهر دا</span>
+      <span>سري تماماً · بدون التزام · عدد محدود من الأماكن</span>
     </p>
   );
 
@@ -165,7 +165,7 @@ const Landing = () => {
           <div className="hero-content">
             <div className="hero-announcement">
               <Shield size={14} />
-              <span>طبيب رجال الأعمال · عدد محدود من الأماكن الشهر دا</span>
+              <span>طبيب رجال الأعمال · عدد محدود من الأماكن</span>
             </div>
 
             <div className="f-hero-glow">
@@ -249,7 +249,7 @@ const Landing = () => {
               ))}
             </ol>
             <p className="body-large f-center" style={{ color: 'rgba(255,255,255,0.75)', marginTop: '2.5rem' }}>
-              أغلب دا قابل للعكس هسي، وبعد 5 سنين بيبقى أصعب بكتير. بنهاية الـ 90 يوم عندك خطة فاهمها وبتقدر تمشي عليها سنة بعد سنة، مبنية على جسمك انت.
+              أغلب مشاكلك حالياً قابلة إنها تنحل وترجع للطبيعي، بعد 5 سنين بيبقى الموضوع أصعب بكثير وقد تصل إلى أمراض مزمنة لا سمح الله. من خلال البرنامج بتكون فاهم جسمك وعندك خطة مخصصة لجسمك انت تسترجع بها صحتك وعافيتك بإذن الله.
             </p>
           </div>
         </section>
@@ -354,7 +354,7 @@ const Landing = () => {
             <div>{trustLine}</div>
             <p className="f-guarantee">
               <Shield size={16} aria-hidden="true" />
-              <span>ضمان استرجاع 30 يوم · عدد محدود من الأماكن الشهر دا</span>
+              <span>ضمان استرجاع 30 يوم · عدد محدود من الأماكن</span>
             </p>
           </div>
         </section>
