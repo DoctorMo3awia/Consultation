@@ -14,8 +14,9 @@ export const LINKS = {
 };
 
 // Program price: "starts from", never a range, and only on the qualified result screen.
-export const PRICE_FROM_AED = 2500;
-export const PRICE_LABEL = 'يبدأ من 2,500 درهم';
+// 1,360$ at the AED peg (3.6725). Also the value sent with the qualified Lead event.
+export const PRICE_FROM_AED = 4995;
+export const PRICE_LABEL = 'يبدأ من 1,360$';
 // Set to false to keep the price private entirely (lead gets it from the doctor on WhatsApp).
 export const SHOW_PRICE_AFTER_QUALIFICATION = false;
 
@@ -92,7 +93,7 @@ export const QUESTIONS = [
   },
   {
     id: 'readiness',
-    title: 'البرنامج متابعة طبية لمدة 90 يوم بإشراف دكتور معاوية، ويتطلب استثمار لا يقل عن 1,350$. هل أنت مستعد؟',
+    title: 'البرنامج متابعة طبية لمدة 90 يوم بإشراف دكتور معاوية، ويتطلب استثمار لا يقل عن 1,360$. هل أنت مستعد؟',
     options: [
       { value: 'ready', label: 'نعم مستعد للاستثمار', score: 4 },
       // exit: ends the quiz on this answer and shows the not-a-fit screen; booking is never reached.
