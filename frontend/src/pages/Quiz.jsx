@@ -21,6 +21,24 @@ import {
 } from '../lib/funnel';
 import '../styles/funnel.css';
 
+// One shape for every lead the sheet receives, finished or not.
+function buildLead(answers, result, extra) {
+  return {
+    name: '',
+    phone: '',
+    answers,
+    summary: Object.fromEntries(QUESTIONS.map((q) => [q.id, labelFor(q.id, answers[q.id])])),
+    score: result.score,
+    qualified: result.qualified,
+    hot: result.hot,
+    flags: result.flags,
+    attribution: getAttribution(),
+    page: window.location.href,
+    submittedAt: new Date().toISOString(),
+    ...extra,
+  };
+}
+
 const Quiz = () => {
   const navigate = useNavigate();
   const [answers, setAnswers] = useState(() => takePrefill());
@@ -63,6 +81,9 @@ const Quiz = () => {
     if (option && option.exit) {
       track('quiz_complete', { qualified: false, reason: option.flag || question.id });
       track('Lead', { content_name: 'not_qualified', value: 0, currency: 'AED' });
+      // No name or phone yet, but the answers still go to the sheet so drop-off reasons are visible.
+      const exitAnswers = { ...answers, [question.id]: value };
+      deliverLead(buildLead(exitAnswers, scoreAnswers(exitAnswers), { stage: `exit:${option.flag || question.id}` }));
       window.setTimeout(() => setNotFit(true), 220);
       return;
     }
@@ -98,19 +119,11 @@ const Quiz = () => {
     if (Object.keys(errs).length) return;
 
     const result = scoreAnswers(answers);
-    const newLead = {
+    const newLead = buildLead(answers, result, {
+      stage: 'completed',
       name: contact.name.trim(),
       phone: phone.e164,
-      answers,
-      summary: Object.fromEntries(QUESTIONS.map((q) => [q.id, labelFor(q.id, answers[q.id])])),
-      score: result.score,
-      qualified: result.qualified,
-      hot: result.hot,
-      flags: result.flags,
-      attribution: getAttribution(),
-      page: window.location.href,
-      submittedAt: new Date().toISOString(),
-    };
+    });
     setLead(newLead);
     track('quiz_complete', { qualified: result.qualified, score: result.score });
     track('Lead', { content_name: result.qualified ? 'qualified' : 'not_qualified', value: result.qualified ? PRICE_FROM_AED : 0, currency: 'AED' });

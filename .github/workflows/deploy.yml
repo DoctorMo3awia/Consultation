@@ -3,6 +3,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -37,7 +38,13 @@ jobs:
         run: yarn build
         env:
           REACT_APP_BACKEND_URL: ""
+          # Google Apps Script /exec URL. Set it under Settings > Secrets and variables > Actions > Variables.
+          REACT_APP_LEAD_WEBHOOK_URL: ${{ vars.LEAD_WEBHOOK_URL }}
           CI: false
+
+      - name: Warn when leads are not being saved
+        if: ${{ vars.LEAD_WEBHOOK_URL == '' }}
+        run: echo "::warning::LEAD_WEBHOOK_URL is not set. Quiz leads will not be saved to the Google Sheet."
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
