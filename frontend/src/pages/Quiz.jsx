@@ -285,7 +285,7 @@ const Result = ({ lead, onCalendly }) => {
             ))}
           </ul>
           {SHOW_PRICE_AFTER_QUALIFICATION && <p className="amount">{PRICE_LABEL}</p>}
-          <p className="f-price-note">التفاصيل والتكلفة بنشرحها ليك في المكالمة · ضمان استرجاع 30 يوم · عدد محدود من الأماكن الشهر دا</p>
+          <p className="f-price-note">التفاصيل والتكلفة بنشرحها ليك في المكالمة · ضمان استرجاع 30 يوم · عدد محدود من الأماكن</p>
         </div>
         <ul className="f-result-steps">
           <li><Check size={20} aria-hidden="true" /><span>اختار وقت يناسبك من التقويم تحت واحجز مكالمتك التعريفية مع د. معاوية.</span></li>
