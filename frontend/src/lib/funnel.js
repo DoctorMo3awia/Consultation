@@ -8,7 +8,9 @@ export const LINKS = {
   whatsappNumber: '971555519451',
   // Qualified leads book here. A dedicated short qualifying-call event type is recommended.
   calendly: 'https://calendly.com/drmoawia/consultation',
-  instagram: 'https://www.instagram.com/doctormoawia',
+  instagram: 'https://instagram.com/doctormoawia',
+  // Nutrition guide for leads who are not a fit. Replace with the real link.
+  guide: 'https://uxhtud-c1.myshopify.com/products/therapeutic_nutrition',
 };
 
 // Program price: "starts from", never a range, and only on the qualified result screen.
@@ -90,11 +92,11 @@ export const QUESTIONS = [
   },
   {
     id: 'readiness',
-    title: 'البرنامج متابعة طبية مدفوعة لمدة 90 يوم بإشراف دكتور معاوية. جاهز تستثمر وقت وفلوس في صحتك؟',
+    title: 'البرنامج متابعة طبية لمدة 90 يوم بإشراف دكتور معاوية، ويتطلب استثمار لا يقل عن 1,350$. هل أنت مستعد؟',
     options: [
-      { value: 'ready', label: 'أيوة، جاهز أبدأ', score: 4 },
-      { value: 'learn', label: 'محتاج أفهم التفاصيل أكتر', score: 2 },
-      { value: 'no', label: 'لا، مش الوقت المناسب', score: 0, flag: 'not-ready' },
+      { value: 'ready', label: 'نعم مستعد للاستثمار', score: 4 },
+      // exit: ends the quiz on this answer and shows the not-a-fit screen; booking is never reached.
+      { value: 'no', label: 'لا لست مستعداً', score: 0, flag: 'not-ready', exit: true },
     ],
   },
   {

@@ -28,6 +28,8 @@ const Quiz = () => {
   const [contact, setContact] = useState({ name: '', phone: '', country: '971' });
   const [errors, setErrors] = useState({});
   const [lead, setLead] = useState(null);
+  // Set when an answer ends the quiz early (investment = no): not a fit, no booking.
+  const [notFit, setNotFit] = useState(false);
 
   useEffect(() => {
     document.documentElement.dir = 'rtl';
@@ -38,11 +40,12 @@ const Quiz = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [step, lead]);
+  }, [step, lead, notFit]);
 
   const question = QUESTIONS[step];
   const isContactStep = step === QUESTIONS.length;
-  const progress = Math.round(((lead ? TOTAL_STEPS : step) / TOTAL_STEPS) * 100);
+  const done = Boolean(lead) || notFit;
+  const progress = Math.round(((done ? TOTAL_STEPS : step) / TOTAL_STEPS) * 100);
 
   const goNext = () => {
     track('quiz_step', { step: step + 1, question: question ? question.id : 'contact' });
@@ -56,6 +59,13 @@ const Quiz = () => {
 
   const pickSingle = (value) => {
     setAnswers((a) => ({ ...a, [question.id]: value }));
+    const option = question.options.find((o) => o.value === value);
+    if (option && option.exit) {
+      track('quiz_complete', { qualified: false, reason: option.flag || question.id });
+      track('Lead', { content_name: 'not_qualified', value: 0, currency: 'AED' });
+      window.setTimeout(() => setNotFit(true), 220);
+      return;
+    }
     // Let the selected state paint before advancing.
     window.setTimeout(goNext, 220);
   };
@@ -116,7 +126,7 @@ const Quiz = () => {
     <div className="funnel f-quiz" data-testid="quiz-page">
       <div className="f-quiz-top">
         <div className="f-brand">دكتور معاوية</div>
-        {!lead && (
+        {!done && (
           <button type="button" className="f-quiz-back" onClick={goBack} aria-label="رجوع">
             <ArrowRight size={18} aria-hidden="true" />
             رجوع
@@ -127,16 +137,20 @@ const Quiz = () => {
         <span style={{ width: `${progress}%` }} />
       </div>
       <p className="f-progress-label">
-        {lead ? 'اكتمل التقييم' : `السؤال ${Math.min(step + 1, TOTAL_STEPS)} من ${TOTAL_STEPS}`}
+        {done ? 'اكتمل التقييم' : `السؤال ${Math.min(step + 1, TOTAL_STEPS)} من ${TOTAL_STEPS}`}
       </p>
 
       <div className="f-quiz-body">
-        {lead ? (
-          <Result lead={lead} onCalendly={openCalendly} onHome={() => navigate('/')} />
+        {notFit ? (
+          <NotFit onHome={() => navigate('/')} />
+        ) : lead && !lead.qualified ? (
+          <NotFit onHome={() => navigate('/')} />
+        ) : lead ? (
+          <Result lead={lead} onCalendly={openCalendly} />
         ) : isContactStep ? (
           <form onSubmit={submitContact} noValidate>
             <h2 className="f-quiz-q">آخر خطوة: وين نرسل لك النتيجة؟</h2>
-            <p className="f-quiz-hint">بتشوف النتيجة فوراً، ولو البرنامج مناسب ليك بتحجز مكالمة تعريفية مع الفريق مباشرة.</p>
+            <p className="f-quiz-hint">بتشوف النتيجة فوراً، ولو البرنامج مناسب ليك بتحجز مكالمة تعريفية مع د. معاوية مباشرة.</p>
             <div className="f-field">
               <label htmlFor="lead-name">اسمك</label>
               <input
@@ -221,7 +235,7 @@ const Quiz = () => {
   );
 };
 
-const Result = ({ lead, onCalendly, onHome }) => {
+const Result = ({ lead, onCalendly }) => {
   const firstName = lead.name.split(' ')[0];
   // 'loading' until Calendly's frame posts a message saying it has drawn the calendar,
   // 'failed' when nothing arrives in time (the frame is blocked): then only the button stays.
@@ -257,12 +271,11 @@ const Result = ({ lead, onCalendly, onHome }) => {
     };
   }, []);
 
-  if (lead.qualified) {
-    return (
+  return (
       <div className="f-result" data-testid="result-qualified">
         <h2 className="f-quiz-q">{firstName}، البرنامج مناسب ليك</h2>
         <p className="f-lead">
-          إجاباتك بتطابق الحالات اللي بشتغل عليها وبنحقق فيها أفضل النتائج. أغلب اللي زيك بيكون السبب خلل هرموني أيضي بيبان في التحاليل لمن نقراها صح. {lead.hot ? 'وبما إنك جاهز تبدأ خلال أسبوع، بنقدر نحجز ليك مكان في الدفعة الجاية.' : 'الخطوة الجاية بسيطة: احجز مكالمة تعريفية قصيرة مع الفريق.'}
+          إجاباتك بتطابق الحالات اللي بشتغل عليها وبنحقق فيها أفضل النتائج. أغلب اللي زيك بيكون السبب خلل هرموني أيضي بيبان في التحاليل لمن نقراها صح. {lead.hot ? 'وبما إنك جاهز تبدأ خلال أسبوع، بنقدر نحجز ليك مكان في الدفعة الجاية.' : 'الخطوة الجاية بسيطة: احجز مكالمة تعريفية قصيرة مع د. معاوية.'}
         </p>
         <div className="f-price-card" data-testid="result-stack">
           <p className="f-price-kicker">برنامج لمدة 90 يوم بإشراف دكتور معاوية، كل خطوة فيه مبنية على الأدلة العلمية</p>
@@ -275,7 +288,7 @@ const Result = ({ lead, onCalendly, onHome }) => {
           <p className="f-price-note">التفاصيل والتكلفة بنشرحها ليك في المكالمة · ضمان استرجاع 30 يوم · عدد محدود من الأماكن الشهر دا</p>
         </div>
         <ul className="f-result-steps">
-          <li><Check size={20} aria-hidden="true" /><span>اختار وقت يناسبك من التقويم تحت واحجز مكالمتك التعريفية مع فريق دكتور معاوية.</span></li>
+          <li><Check size={20} aria-hidden="true" /><span>اختار وقت يناسبك من التقويم تحت واحجز مكالمتك التعريفية مع د. معاوية.</span></li>
           <li><Check size={20} aria-hidden="true" /><span>في المكالمة بنراجع معك إجاباتك، بنجاوب أسئلتك، وبنحدد ليك البداية.</span></li>
           <li><Check size={20} aria-hidden="true" /><span>لمن تقرر تبدأ، بتعمل تحاليلك في أقرب مختبر وبنبدأ التحليل والخطة.</span></li>
         </ul>
@@ -287,33 +300,32 @@ const Result = ({ lead, onCalendly, onHome }) => {
         {calendlyState !== 'failed' && <p className="f-or">أو اختار وقتك مباشرة من هنا</p>}
         <div className={`f-calendly ${calendlyState}`} data-testid="result-calendly" ref={calendlyRef}>
           <iframe
-            title="حجز مكالمة تعريفية مع فريق دكتور معاوية"
+            title="حجز مكالمة تعريفية مع د. معاوية"
             src={buildCalendlyUrl(lead, true)}
             onLoad={() => track('calendly_view')}
           />
           {calendlyState === 'loading' && <p className="note">جاري تحميل التقويم...</p>}
         </div>
-        <p className="f-trust"><Shield size={13} aria-hidden="true" /><span>مكالمة قصيرة مع الفريق · بدون بيع مباشر · لو البرنامج مش مناسب ليك بنقولها بوضوح</span></p>
+        <p className="f-trust"><Shield size={13} aria-hidden="true" /><span>مكالمة قصيرة مع د. معاوية · بدون بيع مباشر · لو البرنامج مش مناسب ليك بنقولها بوضوح</span></p>
       </div>
     );
-  }
-
-  return (
-    <div className="f-result" data-testid="result-not-qualified">
-      <h2 className="f-quiz-q">شكراً {firstName}، البرنامج الحالي مش الأنسب ليك</h2>
-      <p className="f-lead">
-        برنامج الـ 90 يوم مش لكل حد. هو مصمم لحالات محددة محتاجة متابعة طبية مكثفة، وبناءً على إجاباتك ما أريد آخد وقتك أو فلوسك على حاجة مش مناسبة ليك.
-      </p>
-      <ul className="f-result-steps">
-        <li><Check size={20} aria-hidden="true" /><span>تابع المحتوى الطبي المجاني على إنستغرام وطبّق منه، فيه كتير بيفيدك.</span></li>
-        <li><Check size={20} aria-hidden="true" /><span>لمن يتغير وضعك أو تبقى جاهز، ارجع واعمل التقييم تاني في أي وقت.</span></li>
-      </ul>
-      <a className="f-btn f-btn-secondary f-btn-block" href={LINKS.instagram} target="_blank" rel="noopener noreferrer">
-        تابع المحتوى المجاني على إنستغرام
-      </a>
-      <button type="button" className="f-quiz-back" onClick={onHome}>العودة للصفحة الرئيسية</button>
-    </div>
-  );
 };
+
+// Shown when the lead is not a fit: investment = no ends the quiz here, and the
+// other disqualifiers (student / low score) land here after the contact step.
+// No booking calendar on this screen.
+const NotFit = ({ onHome }) => (
+  <div className="f-result" data-testid="result-not-qualified">
+    <h2 className="f-quiz-q">شكراً على صراحتك</h2>
+    <p className="f-lead">البرنامج حالياً ما مناسب ليك، لكن تقدر تبدأ بخطوة أبسط:</p>
+    <a className="f-btn f-btn-primary f-btn-block" href={LINKS.guide} target="_blank" rel="noopener noreferrer" data-testid="notfit-guide" onClick={() => track('guide_click')}>
+      دليل التغذية
+    </a>
+    <a className="f-btn f-btn-secondary f-btn-block" href={LINKS.instagram} target="_blank" rel="noopener noreferrer" data-testid="notfit-instagram">
+      تابعني على إنستغرام
+    </a>
+    <button type="button" className="f-quiz-back" onClick={onHome}>العودة للصفحة الرئيسية</button>
+  </div>
+);
 
 export default Quiz;
