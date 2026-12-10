@@ -10,7 +10,7 @@ export const LINKS = {
   calendly: 'https://calendly.com/drmoawia/consultation',
   instagram: 'https://instagram.com/doctormoawia',
   // Nutrition guide for leads who are not a fit. Replace with the real link.
-  guide: 'GUIDE_LINK_PLACEHOLDER',
+  guide: 'https://uxhtud-c1.myshopify.com/products/therapeutic_nutrition',
 };
 
 // Program price: "starts from", never a range, and only on the qualified result screen.
