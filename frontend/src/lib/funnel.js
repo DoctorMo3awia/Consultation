@@ -13,12 +13,9 @@ export const LINKS = {
   guide: 'https://uxhtud-c1.myshopify.com/products/therapeutic_nutrition',
 };
 
-// Program price: "starts from", never a range, and only on the qualified result screen.
-// 1,360$ at the AED peg (3.6725). Also the value sent with the qualified Lead event.
-export const PRICE_FROM_AED = 4995;
-export const PRICE_LABEL = 'يبدأ من 1,360$';
-// Set to false to keep the price private entirely (lead gets it from the doctor on WhatsApp).
-export const SHOW_PRICE_AFTER_QUALIFICATION = false;
+// The price is never shown on the site: it is explained on the call.
+// Internal value sent with the qualified Lead event (ad optimisation only, never displayed).
+export const LEAD_VALUE_AED = 4995;
 
 // Optional: a webhook (Google Apps Script, Make, Zapier, n8n ...) that receives every lead as JSON.
 // Set REACT_APP_LEAD_WEBHOOK_URL at build time. When empty, leads are only delivered through WhatsApp.
@@ -93,11 +90,11 @@ export const QUESTIONS = [
   },
   {
     id: 'readiness',
-    title: 'البرنامج متابعة طبية لمدة 90 يوم بإشراف دكتور معاوية، ويتطلب استثمار لا يقل عن 1,360$. هل أنت مستعد؟',
+    title: 'هل انت جاهز تستثمر في حل المشكلة الآن، ولا بس بتجمع معلومات؟',
     options: [
-      { value: 'ready', label: 'نعم مستعد للاستثمار', score: 4 },
+      { value: 'ready', label: 'نعم، جاهز أستثمر الآن', score: 4 },
       // exit: ends the quiz on this answer and shows the not-a-fit screen; booking is never reached.
-      { value: 'no', label: 'لا لست مستعداً', score: 0, flag: 'not-ready', exit: true },
+      { value: 'no', label: 'لا، بس بجمع معلومات', score: 0, flag: 'not-ready', exit: true },
     ],
   },
   {
@@ -205,6 +202,16 @@ export function track(event, data = {}) {
     if (Array.isArray(window.dataLayer)) {
       window.dataLayer.push({ event, ...data });
     }
+  } catch (e) {
+    /* tracking must never break the funnel */
+  }
+}
+
+// Microsoft Clarity custom event (step_1 ... step_10, form_submitted, booking_opened, not_fit_shown).
+// Clarity is loaded from public/index.html; until a real project id is set there, this does nothing.
+export function clarityEvent(name) {
+  try {
+    if (typeof window.clarity === 'function') window.clarity('event', name);
   } catch (e) {
     /* tracking must never break the funnel */
   }
