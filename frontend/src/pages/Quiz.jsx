@@ -5,9 +5,8 @@ import {
   QUESTIONS,
   TOTAL_STEPS,
   LINKS,
-  PRICE_FROM_AED,
-  PRICE_LABEL,
-  SHOW_PRICE_AFTER_QUALIFICATION,
+  LEAD_VALUE_AED,
+  clarityEvent,
   scoreAnswers,
   labelFor,
   captureAttribution,
@@ -30,6 +29,7 @@ const Quiz = () => {
   const [lead, setLead] = useState(null);
   // Set when an answer ends the quiz early (investment = no): not a fit, no booking.
   const [notFit, setNotFit] = useState(false);
+  const firedSteps = useRef(new Set());
 
   useEffect(() => {
     document.documentElement.dir = 'rtl';
@@ -40,6 +40,22 @@ const Quiz = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+  }, [step, lead, notFit]);
+
+  // Clarity: one event per quiz screen shown (step_1 ... step_10, the contact form is step_10).
+  // When the first answer came from the landing page, step_1 was seen there.
+  useEffect(() => {
+    if (lead || notFit) return;
+    if (step === 1 && Object.keys(answers).length > 0 && !firedSteps.current.has(1)) {
+      firedSteps.current.add(1);
+      clarityEvent('step_1');
+    }
+    const n = step + 1;
+    if (!firedSteps.current.has(n)) {
+      firedSteps.current.add(n);
+      clarityEvent(`step_${n}`);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, lead, notFit]);
 
   const question = QUESTIONS[step];
@@ -112,8 +128,9 @@ const Quiz = () => {
       submittedAt: new Date().toISOString(),
     };
     setLead(newLead);
+    clarityEvent('form_submitted');
     track('quiz_complete', { qualified: result.qualified, score: result.score });
-    track('Lead', { content_name: result.qualified ? 'qualified' : 'not_qualified', value: result.qualified ? PRICE_FROM_AED : 0, currency: 'AED' });
+    track('Lead', { content_name: result.qualified ? 'qualified' : 'not_qualified', value: result.qualified ? LEAD_VALUE_AED : 0, currency: 'AED' });
     deliverLead(newLead);
   };
 
@@ -242,6 +259,9 @@ const Result = ({ lead, onCalendly }) => {
   const [calendlyState, setCalendlyState] = useState('loading');
   const calendlyRef = useRef(null);
 
+  // Clarity: the booking step (calendar + booking button) is on screen.
+  useEffect(() => { clarityEvent('booking_opened'); }, []);
+
   useEffect(() => {
     const onMessage = (e) => {
       if (e.origin !== 'https://calendly.com' || !e.data || typeof e.data.event !== 'string') return;
@@ -281,10 +301,9 @@ const Result = ({ lead, onCalendly }) => {
           <p className="f-price-kicker">برنامج لمدة 90 يوم بإشراف دكتور معاوية، كل خطوة فيه مبنية على الأدلة العلمية</p>
           <ul className="f-stack">
             {['تحليل وظيفي لتحاليلك بالمدى الوظيفي', 'خطة تغذية علاجية مخصصة', 'بروتوكول نمط حياة ونوم', 'بروتوكول مكملات', 'متابعة طبية كل أسبوعين لمدة 90 يوم', 'متابعة واتساب طول البرنامج'].map((item) => (
-              <li key={item}><Check size={18} aria-hidden="true" /><span>{item}</span>{SHOW_PRICE_AFTER_QUALIFICATION && <s />}</li>
+              <li key={item}><Check size={18} aria-hidden="true" /><span>{item}</span></li>
             ))}
           </ul>
-          {SHOW_PRICE_AFTER_QUALIFICATION && <p className="amount">{PRICE_LABEL}</p>}
           <p className="f-price-note">التفاصيل والتكلفة بنشرحها ليك في المكالمة · ضمان استرجاع 30 يوم · عدد محدود من الأماكن</p>
         </div>
         <ul className="f-result-steps">
@@ -314,7 +333,9 @@ const Result = ({ lead, onCalendly }) => {
 // Shown when the lead is not a fit: investment = no ends the quiz here, and the
 // other disqualifiers (student / low score) land here after the contact step.
 // No booking calendar on this screen.
-const NotFit = ({ onHome }) => (
+const NotFit = ({ onHome }) => {
+  useEffect(() => { clarityEvent('not_fit_shown'); }, []);
+  return (
   <div className="f-result" data-testid="result-not-qualified">
     <h2 className="f-quiz-q">شكراً على صراحتك</h2>
     <p className="f-lead">البرنامج حالياً ما مناسب ليك، لكن تقدر تبدأ بخطوة أبسط:</p>
@@ -326,6 +347,7 @@ const NotFit = ({ onHome }) => (
     </a>
     <button type="button" className="f-quiz-back" onClick={onHome}>العودة للصفحة الرئيسية</button>
   </div>
-);
+  );
+};
 
 export default Quiz;
