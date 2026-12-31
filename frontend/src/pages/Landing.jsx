@@ -6,8 +6,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '../components/ui/accordion';
-import { CheckCircle2, XCircle, Star, Shield, Lock, FileText, TrendingUp, Clock, MessageSquare, Utensils, Moon, Pill, Stethoscope, ArrowLeft, Check } from 'lucide-react';
-import { QUESTIONS, TOTAL_STEPS, captureAttribution, track, setPrefill } from '../lib/funnel';
+import { CheckCircle2, XCircle, Star, Shield, Lock, FileText, TrendingUp, Clock, MessageSquare, Utensils, Moon, Pill, Stethoscope, ArrowLeft } from 'lucide-react';
+import { TOTAL_STEPS, captureAttribution, track } from '../lib/funnel';
 import '../styles/funnel.css';
 
 const DOCTOR_IMG = `${process.env.PUBLIC_URL}/doctor.jpg`;
@@ -74,12 +74,18 @@ const faqs = [
   { q: 'ما هو ضمان استرداد الأموال؟', a: 'ضمان استرجاع 30 يوم. لو التزمت بالبرنامج وما حسيت بفايدة خلال أول 30 يوم، بنرجع ليك المبلغ.' },
 ];
 
-const firstQuestion = QUESTIONS[0];
+// The guarantee gets its own block above the questions.
+const GUARANTEE_Q = 'ما هو ضمان استرداد الأموال؟';
+const guarantee = faqs.find((f) => f.q === GUARANTEE_Q);
+const callFaq = { q: 'كيف تتم المكالمة المجانية؟', a: 'مدتها عشرين دقيقة، بنتعرف أكثر على وضعك ونوجهك للخطة الأنسب لك.' };
+const faqList = [...faqs.filter((f) => f.q !== GUARANTEE_Q), callFaq];
+
+const CTA_LABEL = 'احجز مكالمتك الآن';
+const CTA_SUB = 'قدم طلبك للبرنامج عن طريق ملء النموذج واحجز مكالمة تأهيلية مجانية مع د. معاوية';
 
 const Landing = () => {
   const navigate = useNavigate();
   const [stickyVisible, setStickyVisible] = useState(false);
-  const [picked, setPicked] = useState(null);
   const heroRef = useRef(null);
 
   useEffect(() => {
@@ -123,24 +129,20 @@ const Landing = () => {
     navigate('/start');
   };
 
-  const pickFirst = (value) => {
-    setPicked(value);
-    setPrefill({ [firstQuestion.id]: value });
-    track('quiz_start', { source: 'hero-inline', [firstQuestion.id]: value });
-    window.setTimeout(() => navigate('/start'), 220);
-  };
-
-  const cta = (source, label = 'ابدأ التقييم المجاني') => (
-    <button type="button" className="f-btn f-btn-primary" onClick={() => startQuiz(source)} data-testid={`cta-${source}`}>
-      {label}
-      <ArrowLeft size={18} aria-hidden="true" />
-    </button>
+  const cta = (source, { sub = true } = {}) => (
+    <div className="f-cta">
+      <button type="button" className="f-btn f-btn-primary" onClick={() => startQuiz(source)} data-testid={`cta-${source}`}>
+        {CTA_LABEL}
+        <ArrowLeft size={18} aria-hidden="true" />
+      </button>
+      {sub && <p className="f-cta-sub">{CTA_SUB}</p>}
+    </div>
   );
 
   const trustLine = (
     <p className="f-trust">
       <Lock size={13} aria-hidden="true" />
-      <span>سري تماماً · بدون التزام · عدد محدود من الأماكن</span>
+      <span>سري تماماً · بدون التزام</span>
     </p>
   );
 
@@ -163,21 +165,22 @@ const Landing = () => {
       <main>
         <section className="hero-section" ref={heroRef} data-testid="hero-section">
           <div className="hero-content">
-            <div className="hero-announcement">
-              <Shield size={14} />
-              <span>طبيب رجال الأعمال · عدد محدود من الأماكن</span>
-            </div>
-
             <div className="f-hero-glow">
               <img src={DOCTOR_IMG} alt="دكتور معاوية، طبيب باطنية مقيم" width="640" height="640" fetchpriority="high" decoding="async" data-testid="doctor-image" />
             </div>
             <p style={{ fontWeight: 700, color: 'white', fontSize: '1.15rem' }}>د. معاوية</p>
             <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>طبيب باطنية مقيم · طب وظيفي</p>
 
-            <h1 className="heading-hero" style={{ color: 'white', maxWidth: '800px', margin: '0 auto 1.25rem' }}>
+            <h1 className="heading-hero f-hero-title">
               استعد طاقتك، صفاء ذهنك، وشكل جسمك خلال 90 يوم بخطة طبية مدروسة
             </h1>
-            <p className="body-large" style={{ color: 'rgba(255,255,255,0.8)', maxWidth: '600px', margin: '0 auto' }}>
+
+            <div className="f-hero-cta">
+              {cta('hero')}
+              {trustLine}
+            </div>
+
+            <p className="body-large f-hero-lede">
               برنامج طبي 1:1 لمدة 90 يوم بإشراف دكتور معاوية، مبني على تحاليلك، لرجال الأعمال والمشغولين في الإمارات والخليج.
               جاوب على {TOTAL_STEPS} أسئلة قصيرة وبقول ليك بصراحة البرنامج مناسب ليك ولا لا.
             </p>
@@ -188,125 +191,9 @@ const Landing = () => {
               ))}
             </div>
 
-            <div className="f-inline-quiz" data-testid="hero-quiz">
-              <p className="f-inline-quiz-step">الخطوة 1 من {TOTAL_STEPS} · اختار إجابة واحدة</p>
-              <h2 className="f-inline-quiz-q">{firstQuestion.title}</h2>
-              <div className="f-options" role="radiogroup" aria-label={firstQuestion.title}>
-                {firstQuestion.options.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={picked === opt.value}
-                    className={`f-option ${picked === opt.value ? 'selected' : ''}`}
-                    onClick={() => pickFirst(opt.value)}
-                    data-testid={`hero-option-${opt.value}`}
-                  >
-                    <span>{opt.label}</span>
-                    <span className="box" aria-hidden="true">{picked === opt.value && <Check size={14} />}</span>
-                  </button>
-                ))}
-              </div>
-              {trustLine}
-            </div>
-
             <div className="f-rating" aria-label="تقييم 4.9 من 5">
               <span className="stars" aria-hidden="true">{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={16} fill="currentColor" />)}</span>
               <span>معدل رضا 4.9/5 من العشرات من العملاء</span>
-            </div>
-          </div>
-        </section>
-
-        <section className="f-section deeper f-reveal" data-testid="pain-points-section">
-          <div className="f-wrap">
-            {sectionHead('مشكلتك مش في الالتزام لكن في غياب تشخيص صحيح لحالتك وبرنامج مبني خصيصاً لك', 'لو بتحس بواحدة من دي، دا بالضبط اللي بشتغل عليه، ودا اللي بيحصل في جسمك:')}
-            <ul className="f-grid-2">
-              {symptoms.map((s) => (
-                <li key={s.pain} className="f-card f-pair">
-                  <p className="pain"><CheckCircle2 size={22} aria-hidden="true" /><span>{s.pain}</span></p>
-                  <p className="fix">{s.fix}</p>
-                </li>
-              ))}
-            </ul>
-            <div className="f-center" style={{ marginTop: '3rem' }}>
-              {cta('pain', 'اعرف لو كنت مؤهل للبرنامج')}
-              <div>{trustLine}</div>
-            </div>
-          </div>
-        </section>
-
-        <section className="f-section lighter f-reveal" data-testid="program-details-section">
-          <div className="f-wrap">
-            {sectionHead('كيف بيشتغل البرنامج', 'تلات مراحل لمدة 90 يوم، كلها بإشراف دكتور معاوية من أول يوم لآخر يوم.')}
-            <ol className="f-grid-3">
-              {steps.map((s) => (
-                <li key={s.title} className="f-card top">
-                  <div className="f-icon"><s.icon size={24} /></div>
-                  <p style={{ color: '#8FA3FF', fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.3rem' }}>{s.when}</p>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
-                </li>
-              ))}
-            </ol>
-            <p className="body-large f-center" style={{ color: 'rgba(255,255,255,0.75)', marginTop: '2.5rem' }}>
-              أغلب مشاكلك حالياً قابلة إنها تنحل وترجع للطبيعي، بعد 5 سنين بيبقى الموضوع أصعب بكثير وقد تصل إلى أمراض مزمنة لا سمح الله. من خلال البرنامج بتكون فاهم جسمك وعندك خطة مخصصة لجسمك انت تسترجع بها صحتك وعافيتك بإذن الله.
-            </p>
-          </div>
-        </section>
-
-        <section className="f-section deeper f-reveal" data-testid="deliverables-section">
-          <div className="f-wrap">
-            {sectionHead('برنامج صحة صمم خصيصاً لك', 'كل خطوة فيه مبنية على الأدلة العلمية، وعلى تحاليلك انت.')}
-            <ul className="f-grid-3">
-              {deliverables.map((d) => (
-                <li key={d.title} className="f-card top">
-                  <div className="f-icon"><d.icon size={24} /></div>
-                  <h3>{d.title}</h3>
-                  <p>{d.text}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section className="f-section lighter f-reveal" data-testid="testimonials-section">
-          <div className="f-wrap">
-            {sectionHead('آراء العملاء', 'رجال أعمال وموظفين أصحاب مسؤوليات عالية حولوا صحتهم وأدائهم')}
-            <div className="f-grid-2">
-              {testimonials.map((t) => (
-                <article key={t.name} className="f-card top f-quote">
-                  <span className="stars" aria-hidden="true">{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={14} fill="currentColor" />)}</span>
-                  <blockquote>"{t.text}"</blockquote>
-                  <p className="result">✅ {t.result}</p>
-                  <footer><strong>{t.name}</strong><span>{t.place}</span></footer>
-                </article>
-              ))}
-            </div>
-            <div className="f-center" style={{ marginTop: '3rem' }}>
-              {cta('testimonials', 'شوف البرنامج مناسب ليك ولا لا')}
-            </div>
-          </div>
-        </section>
-
-        <section className="f-section deeper f-reveal" data-testid="doctor-section">
-          <div className="f-wrap f-doctor">
-            <figure className="f-doctor-figure">
-              <img src={DOCTOR_IMG} alt="دكتور معاوية" width="640" height="640" loading="lazy" decoding="async" />
-            </figure>
-            <div>
-              <h2 className="heading-1">تعرّف على طبيبك</h2>
-              <p className="body-large">
-                أنا د. محمد معاوية، طبيب باطنية مقيم بمارس الطب الوظيفي أونلاين. بقرا تحاليلك بالمدى الوظيفي، بدوّر على السبب الجذري، وببني ليك خطة بتناسب شغلك وحياتك عشان تتخلص وتحمي نفسك من الأمراض المزمنة.
-              </p>
-              <p className="body-large" style={{ marginTop: '1rem' }}>
-                بدأت من إصابة رباط صليبي وأنا بلعب لفريق الجامعة، وبعدها وصلت 105 كيلو تحت ضغط المناوبات والدراسة. تعلمت العلم وطبقته على نفسي، واشتغلت طبيب لفريق Alpha Athlete. وحالياً أثناء عملي في المستشفى بشوف كل أسبوع رجال ناجحين خسروا صحتهم وهم بيبنوا شغلهم. عشان كدا بنيت البرنامج دا.
-              </p>
-              <p className="body-large" style={{ marginTop: '1rem', color: '#fff', fontWeight: 700 }}>
-                أساعدك تفهم جسمك من تحاليلك وتبني خطة تناسب حياتك، حتى تحصل على طاقة وتركيز يدعمان نجاحك.
-              </p>
-              <ul className="f-facts">
-                {doctorFacts.map((f) => <li key={f.small}><strong>{f.big}</strong><span>{f.small}</span></li>)}
-              </ul>
             </div>
           </div>
         </section>
@@ -327,12 +214,113 @@ const Landing = () => {
           </div>
         </section>
 
-        <section className="f-section deeper f-reveal" data-testid="faq-section">
+        <section className="f-section deeper f-reveal" data-testid="pain-points-section">
           <div className="f-wrap">
+            {sectionHead('تحاليلك «طبيعية»، وانت لسه تعبان', 'مشكلتك مش في الالتزام لكن في غياب تشخيص صحيح لحالتك وبرنامج مبني خصيصاً لك. لو بتحس بواحدة من دي، دا بالضبط اللي بشتغل عليه، ودا اللي بيحصل في جسمك:')}
+            <ul className="f-grid-2">
+              {symptoms.map((s) => (
+                <li key={s.pain} className="f-card f-pair">
+                  <p className="pain"><CheckCircle2 size={22} aria-hidden="true" /><span>{s.pain}</span></p>
+                  <p className="fix">{s.fix}</p>
+                </li>
+              ))}
+            </ul>
+            <div className="f-center" style={{ marginTop: '3rem' }}>
+              {cta('pain')}
+            </div>
+          </div>
+        </section>
+
+        <section className="f-section lighter f-reveal" data-testid="program-details-section">
+          <div className="f-wrap">
+            {sectionHead('كيف بيشتغل البرنامج', 'تلات مراحل لمدة 90 يوم، كلها بإشراف دكتور معاوية من أول يوم لآخر يوم.')}
+            <ol className="f-grid-3">
+              {steps.map((s) => (
+                <li key={s.title} className="f-card top">
+                  <div className="f-icon"><s.icon size={24} /></div>
+                  <p style={{ color: '#8FA3FF', fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.3rem' }}>{s.when}</p>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="body-large f-center" style={{ color: 'rgba(255,255,255,0.75)', marginTop: '2.5rem' }}>
+              أغلب مشاكلك ليها أسباب ممكن نفهمها ونشتغل عليها، بعد 5 سنين بيبقى الموضوع أصعب بكثير وقد تصل إلى أمراض مزمنة لا سمح الله. من خلال البرنامج بتكون فاهم جسمك وعندك خطة مخصصة لجسمك انت تسترجع بها صحتك وعافيتك بإذن الله.
+            </p>
+          </div>
+        </section>
+
+        <section className="f-section deeper f-reveal" data-testid="deliverables-section">
+          <div className="f-wrap">
+            {sectionHead('برنامج صحة صمم خصيصاً لك', 'كل خطوة فيه مبنية على الأدلة العلمية، وعلى تحاليلك انت.')}
+            <ul className="f-grid-3">
+              {deliverables.map((d) => (
+                <li key={d.title} className="f-card top">
+                  <div className="f-icon"><d.icon size={24} /></div>
+                  <h3>{d.title}</h3>
+                  <p>{d.text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="f-section lighter f-reveal" data-testid="doctor-section">
+          <div className="f-wrap f-doctor">
+            <figure className="f-doctor-figure">
+              <img src={DOCTOR_IMG} alt="دكتور معاوية" width="640" height="640" loading="lazy" decoding="async" />
+            </figure>
+            <div>
+              <h2 className="heading-1">تعرّف على طبيبك</h2>
+              <p className="body-large">
+                أنا د. محمد معاوية، طبيب باطنية مقيم بمارس الطب الوظيفي أونلاين. بقرا تحاليلك بالمدى الوظيفي، بدوّر على السبب الجذري، وببني ليك خطة بتناسب شغلك وحياتك عشان تشتغل على تقليل عوامل الخطر للأمراض المزمنة.
+              </p>
+              <p className="body-large" style={{ marginTop: '1rem' }}>
+                بدأت من إصابة رباط صليبي وأنا بلعب لفريق الجامعة، وبعدها وصلت 105 كيلو تحت ضغط المناوبات والدراسة. تعلمت العلم وطبقته على نفسي، واشتغلت طبيب لفريق Alpha Athlete. وحالياً أثناء عملي في المستشفى بشوف كل أسبوع رجال ناجحين خسروا صحتهم وهم بيبنوا شغلهم. عشان كدا بنيت البرنامج دا.
+              </p>
+              <p className="body-large" style={{ marginTop: '1rem', color: '#fff', fontWeight: 700 }}>
+                أساعدك تفهم جسمك من تحاليلك وتبني خطة تناسب حياتك، حتى تحصل على طاقة وتركيز يدعمان نجاحك.
+              </p>
+              <ul className="f-facts">
+                {doctorFacts.map((f) => <li key={f.small}><strong>{f.big}</strong><span>{f.small}</span></li>)}
+              </ul>
+              <div className="f-doctor-cta">{cta('doctor', { sub: false })}</div>
+            </div>
+          </div>
+        </section>
+
+        <section className="f-section deeper f-reveal" data-testid="testimonials-section">
+          <div className="f-wrap">
+            {sectionHead('آراء العملاء', 'رجال أعمال وموظفين أصحاب مسؤوليات عالية حولوا صحتهم وأدائهم')}
+            <div className="f-grid-2">
+              {testimonials.map((t) => (
+                <article key={t.name} className="f-card top f-quote">
+                  <span className="stars" aria-hidden="true">{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={14} fill="currentColor" />)}</span>
+                  <blockquote>"{t.text}"</blockquote>
+                  <p className="result">✅ {t.result}</p>
+                  <footer><strong>{t.name}</strong><span>{t.place}</span></footer>
+                </article>
+              ))}
+            </div>
+            <div className="f-center" style={{ marginTop: '3rem' }}>
+              {cta('testimonials')}
+            </div>
+          </div>
+        </section>
+
+        <section className="f-section lighter f-reveal" data-testid="faq-section">
+          <div className="f-wrap">
+            {guarantee && (
+              <div className="f-card top f-guarantee-card">
+                <div className="f-icon"><Shield size={26} /></div>
+                <h2 className="heading-1">ضمان استرجاع 30 يوم</h2>
+                <p className="body-large">{guarantee.a.replace('ضمان استرجاع 30 يوم. ', '')}</p>
+              </div>
+            )}
             {sectionHead('الأسئلة الشائعة')}
             <div className="f-faq">
               <Accordion type="single" collapsible className="w-full">
-                {faqs.map((f, idx) => (
+                {faqList.map((f, idx) => (
                   <AccordionItem key={f.q} value={`item-${idx}`} style={{ borderColor: 'rgba(255,255,255,0.1)' }}>
                     <AccordionTrigger className="trigger">{f.q}</AccordionTrigger>
                     <AccordionContent className="content">{f.a}</AccordionContent>
@@ -350,11 +338,12 @@ const Landing = () => {
               تقييم قصير بياخد دقيقة. لو البرنامج مناسب ليك بتحجز مكالمة تعريفية قصيرة مع د. معاوية وبنشرح ليك التفاصيل والخطوة الجاية.
               ولو مش مناسب، بقولها ليك بصراحة وبوجهك للبديل الأنسب.
             </p>
+            <p className="body-large f-call-note">مدة المكالمة عشرين دقيقة، بنتعرف أكثر على وضعك ونوجهك للخطة الأنسب لك.</p>
             {cta('final')}
             <div>{trustLine}</div>
             <p className="f-guarantee">
               <Shield size={16} aria-hidden="true" />
-              <span>ضمان استرجاع 30 يوم · عدد محدود من الأماكن</span>
+              <span>ضمان استرجاع 30 يوم</span>
             </p>
           </div>
         </section>
@@ -374,7 +363,7 @@ const Landing = () => {
 
       <div className={`f-sticky ${stickyVisible ? 'show' : ''}`} aria-hidden={!stickyVisible}>
         <button type="button" className="f-btn f-btn-primary" onClick={() => startQuiz('sticky')} tabIndex={stickyVisible ? 0 : -1}>
-          ابدأ التقييم المجاني
+          {CTA_LABEL}
           <ArrowLeft size={18} aria-hidden="true" />
         </button>
       </div>
