@@ -1,16 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '../components/ui/accordion';
-import { CheckCircle2, XCircle, Star, Shield, Lock, FileText, TrendingUp, Clock, MessageSquare, Utensils, Moon, Pill, Stethoscope, ArrowLeft, Check } from 'lucide-react';
-import { QUESTIONS, TOTAL_STEPS, captureAttribution, track, setPrefill } from '../lib/funnel';
-import '../styles/funnel.css';
+import { Lock, FileText, TrendingUp, Clock, MessageSquare, Utensils, Moon, Pill, Stethoscope, ArrowLeft } from 'lucide-react';
+import { TOTAL_STEPS, captureAttribution, track } from '../lib/funnel';
+import '../styles/program.css';
 
-const DOCTOR_IMG = `${process.env.PUBLIC_URL}/doctor.jpg`;
+const IMG = (name) => `${process.env.PUBLIC_URL}/img/${name}`;
 
 const features = ['طاقة أعلى وتركيز أوضح', 'نوم أفضل وتحسن ملحوظ في شكل الجسم', 'خطة مخصصة لك تتناسب مع طبيعة عملك'];
 
@@ -74,12 +68,41 @@ const faqs = [
   { q: 'ما هو ضمان استرداد الأموال؟', a: 'ضمان استرجاع 30 يوم. لو التزمت بالبرنامج وما حسيت بفايدة خلال أول 30 يوم، بنرجع ليك المبلغ.' },
 ];
 
-const firstQuestion = QUESTIONS[0];
+// The guarantee gets its own block, so it leaves the question list.
+const GUARANTEE_Q = 'ما هو ضمان استرداد الأموال؟';
+const guarantee = faqs.find((f) => f.q === GUARANTEE_Q);
+const callFaq = { q: 'كيف تتم المكالمة المجانية؟', a: 'مدتها عشرين دقيقة، بنتعرف أكثر على وضعك ونوجهك للخطة الأنسب لك.' };
+const faqList = [...faqs.filter((f) => f.q !== GUARANTEE_Q), callFaq];
+
+const CTA_LABEL = 'احجز مكالمتك الآن';
+const CTA_SUB = 'قدم طلبك للبرنامج عن طريق ملء النموذج واحجز مكالمة تأهيلية مجانية مع د. معاوية';
+
+// The folders in the hero: each one is a chapter of the page and carries its colour.
+const folders = [
+  { id: 'fit', label: 'لمن البرنامج', tone: 'paper' },
+  { id: 'problem', label: 'المشكلة', tone: 'royal' },
+  { id: 'included', label: 'المشمول', tone: 'blue' },
+];
+
+// The lab-report range: the wide lab "normal" band with the narrower functional band inside it.
+const RangeBar = ({ marker = true }) => (
+  <figure className="pg-range" aria-label="المدى الطبيعي في المختبر أوسع من المدى الوظيفي">
+    <div className="pg-range-track">
+      <span className="pg-range-band" />
+      {marker && <span className="pg-range-dot" />}
+    </div>
+    <figcaption className="pg-range-legend">
+      <span><i className="k-lab" />المدى الطبيعي في المختبر</span>
+      <span><i className="k-fn" />المدى الوظيفي</span>
+      {marker && <span><i className="k-you" />تحاليلك: «طبيعية»</span>}
+    </figcaption>
+  </figure>
+);
 
 const Landing = () => {
   const navigate = useNavigate();
   const [stickyVisible, setStickyVisible] = useState(false);
-  const [picked, setPicked] = useState(null);
+  const [symptom, setSymptom] = useState(0);
   const heroRef = useRef(null);
 
   useEffect(() => {
@@ -92,7 +115,7 @@ const Landing = () => {
   }, []);
 
   useEffect(() => {
-    const targets = document.querySelectorAll('.f-reveal');
+    const targets = document.querySelectorAll('.rv');
     const reveal = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -102,10 +125,10 @@ const Landing = () => {
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.12 }
     );
     targets.forEach((el) => reveal.observe(el));
-    const fallback = window.setTimeout(() => targets.forEach((el) => el.classList.add('in')), 2500);
+    const fallback = window.setTimeout(() => targets.forEach((el) => el.classList.add('in')), 3000);
 
     const hero = heroRef.current;
     const sticky = new IntersectionObserver(([entry]) => setStickyVisible(!entry.isIntersecting), { threshold: 0 });
@@ -123,259 +146,267 @@ const Landing = () => {
     navigate('/start');
   };
 
-  const pickFirst = (value) => {
-    setPicked(value);
-    setPrefill({ [firstQuestion.id]: value });
-    track('quiz_start', { source: 'hero-inline', [firstQuestion.id]: value });
-    window.setTimeout(() => navigate('/start'), 220);
-  };
-
-  const cta = (source, label = 'ابدأ التقييم المجاني') => (
-    <button type="button" className="f-btn f-btn-primary" onClick={() => startQuiz(source)} data-testid={`cta-${source}`}>
-      {label}
-      <ArrowLeft size={18} aria-hidden="true" />
-    </button>
-  );
-
-  const trustLine = (
-    <p className="f-trust">
-      <Lock size={13} aria-hidden="true" />
-      <span>سري تماماً · بدون التزام · عدد محدود من الأماكن</span>
-    </p>
-  );
-
-  const sectionHead = (title, sub) => (
-    <div className="f-section-head">
-      <div className="f-divider" />
-      <h2 className="heading-1">{title}</h2>
-      {sub && <p className="body-large">{sub}</p>}
+  const cta = (source, { sub = true } = {}) => (
+    <div className="pg-cta">
+      <button type="button" className="pg-btn" onClick={() => startQuiz(source)} data-testid={`cta-${source}`}>
+        <span>{CTA_LABEL}</span>
+        <ArrowLeft size={20} strokeWidth={2.5} aria-hidden="true" />
+      </button>
+      {sub && <p className="pg-cta-sub">{CTA_SUB}</p>}
     </div>
   );
 
+  const trustLine = (
+    <p className="pg-trust">
+      <Lock size={15} aria-hidden="true" />
+      <span>سري تماماً · بدون التزام</span>
+    </p>
+  );
+
+  const current = symptoms[symptom];
+
   return (
-    <div className="funnel" data-testid="landing-page">
-      <header className="header-nav">
-        <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-          <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'white' }}>دكتور معاوية</div>
-        </div>
+    <div className="pg" data-testid="landing-page">
+      <header className="pg-bar">
+        <span className="pg-mark">دكتور معاوية</span>
+        <button type="button" className="pg-bar-link" onClick={() => startQuiz('header')}>{CTA_LABEL}</button>
       </header>
 
       <main>
-        <section className="hero-section" ref={heroRef} data-testid="hero-section">
-          <div className="hero-content">
-            <div className="hero-announcement">
-              <Shield size={14} />
-              <span>طبيب رجال الأعمال · عدد محدود من الأماكن</span>
-            </div>
-
-            <div className="f-hero-glow">
-              <img src={DOCTOR_IMG} alt="دكتور معاوية، طبيب باطنية مقيم" width="640" height="640" fetchpriority="high" decoding="async" data-testid="doctor-image" />
-            </div>
-            <p style={{ fontWeight: 700, color: 'white', fontSize: '1.15rem' }}>د. معاوية</p>
-            <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>طبيب باطنية مقيم · طب وظيفي</p>
-
-            <h1 className="heading-hero" style={{ color: 'white', maxWidth: '800px', margin: '0 auto 1.25rem' }}>
-              استعد طاقتك، صفاء ذهنك، وشكل جسمك خلال 90 يوم بخطة طبية مدروسة
-            </h1>
-            <p className="body-large" style={{ color: 'rgba(255,255,255,0.8)', maxWidth: '600px', margin: '0 auto' }}>
-              برنامج طبي 1:1 لمدة 90 يوم بإشراف دكتور معاوية، مبني على تحاليلك، لرجال الأعمال والمشغولين في الإمارات والخليج.
-              جاوب على {TOTAL_STEPS} أسئلة قصيرة وبقول ليك بصراحة البرنامج مناسب ليك ولا لا.
+        {/* 1. Hero: who it is for and the result, then the file of folders */}
+        <section className="pg-hero" ref={heroRef} data-testid="hero-section">
+          <div className="pg-hero-text rv">
+            <h1 className="pg-display">استعد طاقتك، صفاء ذهنك، وشكل جسمك</h1>
+            <p className="pg-lede">
+              خلال 90 يوم بخطة طبية مدروسة. برنامج طبي 1:1 لمدة 90 يوم بإشراف دكتور معاوية، مبني على تحاليلك، لرجال الأعمال والمشغولين في الإمارات والخليج.
             </p>
+            {cta('hero')}
+          </div>
 
-            <div className="f-hero-features">
-              {features.map((f) => (
-                <span key={f}><CheckCircle2 size={18} strokeWidth={2.5} />{f}</span>
-              ))}
-            </div>
-
-            <div className="f-inline-quiz" data-testid="hero-quiz">
-              <p className="f-inline-quiz-step">الخطوة 1 من {TOTAL_STEPS} · اختار إجابة واحدة</p>
-              <h2 className="f-inline-quiz-q">{firstQuestion.title}</h2>
-              <div className="f-options" role="radiogroup" aria-label={firstQuestion.title}>
-                {firstQuestion.options.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={picked === opt.value}
-                    className={`f-option ${picked === opt.value ? 'selected' : ''}`}
-                    onClick={() => pickFirst(opt.value)}
-                    data-testid={`hero-option-${opt.value}`}
-                  >
-                    <span>{opt.label}</span>
-                    <span className="box" aria-hidden="true">{picked === opt.value && <Check size={14} />}</span>
-                  </button>
-                ))}
+          <div className="pg-folders">
+            {folders.map((f, i) => (
+              <a key={f.id} href={`#${f.id}`} className={`pg-folder f${i} t-${f.tone}`}
+                onClick={(e) => { e.preventDefault(); document.getElementById(f.id)?.scrollIntoView({ behavior: 'smooth' }); }}>
+                <span className="pg-tab">{f.label}</span>
+              </a>
+            ))}
+            <div className="pg-folder pg-folder-open t-gold">
+              <span className="pg-tab">المكالمة التأهيلية</span>
+              <div className="pg-open">
+                <div className="pg-open-text">
+                  <p className="pg-open-lead">جاوب على {TOTAL_STEPS} أسئلة قصيرة وبقول ليك بصراحة البرنامج مناسب ليك ولا لا.</p>
+                  <p className="pg-trust">
+                    <Lock size={15} aria-hidden="true" />
+                    <span>سري تماماً · بدون التزام · معدل رضا 4.9/5 من العشرات من العملاء</span>
+                  </p>
+                </div>
+                <figure className="pg-open-photo">
+                  <img src={IMG('phone-call.jpg')} alt="د. معاوية في مكالمة مع مريض" width="900" height="1252" fetchpriority="high" decoding="async" data-testid="doctor-image" />
+                </figure>
               </div>
-              {trustLine}
-            </div>
-
-            <div className="f-rating" aria-label="تقييم 4.9 من 5">
-              <span className="stars" aria-hidden="true">{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={16} fill="currentColor" />)}</span>
-              <span>معدل رضا 4.9/5 من العشرات من العملاء</span>
             </div>
           </div>
         </section>
 
-        <section className="f-section deeper f-reveal" data-testid="pain-points-section">
-          <div className="f-wrap">
-            {sectionHead('مشكلتك مش في الالتزام لكن في غياب تشخيص صحيح لحالتك وبرنامج مبني خصيصاً لك', 'لو بتحس بواحدة من دي، دا بالضبط اللي بشتغل عليه، ودا اللي بيحصل في جسمك:')}
-            <ul className="f-grid-2">
-              {symptoms.map((s) => (
-                <li key={s.pain} className="f-card f-pair">
-                  <p className="pain"><CheckCircle2 size={22} aria-hidden="true" /><span>{s.pain}</span></p>
-                  <p className="fix">{s.fix}</p>
-                </li>
-              ))}
-            </ul>
-            <div className="f-center" style={{ marginTop: '3rem' }}>
-              {cta('pain', 'اعرف لو كنت مؤهل للبرنامج')}
-              <div>{trustLine}</div>
+        {/* Who it's for, and the result they want */}
+        <section id="fit" className="pg-ch c-paper" data-testid="target-audience-section">
+          <div className="pg-wrap">
+            <div className="pg-fit-head rv">
+              <h2 className="pg-h2">البرنامج مش لكل حد</h2>
+              <p className="pg-statement">بقبل عدد محدود كل شهر حسب جدولي في المستشفى، عشان أقدر أتابع كل مشترك بنفسي. التقييم بيحدد لو كنت مناسب، ولو مش مناسب بقولها ليك بوضوح.</p>
+            </div>
+            <div className="pg-fit rv">
+              <div className="pg-fit-yes">
+                <h3 className="pg-h3">البرنامج ليك لو</h3>
+                <ul>{fitYes.map((i) => <li key={i}>{i}</li>)}</ul>
+              </div>
+              <div className="pg-fit-want">
+                <h3 className="pg-h3">والنتيجة اللي بتشتغل عليها</h3>
+                <ul>{features.map((i) => <li key={i}>{i}</li>)}</ul>
+              </div>
+              <div className="pg-fit-no">
+                <h3 className="pg-h3">مش ليك لو</h3>
+                <ul>{fitNo.map((i) => <li key={i}>{i}</li>)}</ul>
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="f-section lighter f-reveal" data-testid="program-details-section">
-          <div className="f-wrap">
-            {sectionHead('كيف بيشتغل البرنامج', 'تلات مراحل لمدة 90 يوم، كلها بإشراف دكتور معاوية من أول يوم لآخر يوم.')}
-            <ol className="f-grid-3">
-              {steps.map((s) => (
-                <li key={s.title} className="f-card top">
-                  <div className="f-icon"><s.icon size={24} /></div>
-                  <p style={{ color: '#8FA3FF', fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.3rem' }}>{s.when}</p>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
+        {/* 2. The problem: "normal" labs, still tired */}
+        <section id="problem" className="pg-ch c-royal" data-testid="pain-points-section">
+          <div className="pg-wrap">
+            <div className="rv">
+              <h2 className="pg-h2 pg-h2-xl">تحاليلك «طبيعية»، وانت لسه تعبان</h2>
+              <p className="pg-statement">مشكلتك مش في الالتزام لكن في غياب تشخيص صحيح لحالتك وبرنامج مبني خصيصاً لك.</p>
+            </div>
+            <div className="pg-problem rv">
+              <div className="pg-problem-range">
+                <RangeBar />
+                <p className="pg-body">"طبيعي" في المختبر معناه إنك مش مريض هسي، مش إنك في أفضل حال. المدى الوظيفي أضيق، وبيبين الخلل قبل ما يبقى مرض.</p>
+              </div>
+              <div className="pg-picker">
+                <p className="pg-body pg-strong">لو بتحس بواحدة من دي، دا بالضبط اللي بشتغل عليه، ودا اللي بيحصل في جسمك:</p>
+                <div className="pg-chips" role="tablist" aria-label="الأعراض">
+                  {symptoms.map((s, i) => (
+                    <button key={s.pain} type="button" role="tab" id={`sym-${i}`} aria-selected={symptom === i} aria-controls="sym-panel"
+                      className={`pg-chip ${symptom === i ? 'on' : ''}`} onClick={() => setSymptom(i)}>
+                      {s.pain}
+                    </button>
+                  ))}
+                </div>
+                <div className="pg-answer" id="sym-panel" role="tabpanel" aria-labelledby={`sym-${symptom}`} key={symptom}>
+                  <p className="pg-answer-q">{current.pain}</p>
+                  <p className="pg-answer-a">{current.fix}</p>
+                </div>
+              </div>
+            </div>
+            <div className="rv">{cta('pain')}</div>
+          </div>
+        </section>
+
+        {/* 3. How the 90 days work */}
+        <section id="how" className="pg-ch c-paper" data-testid="program-details-section">
+          <div className="pg-wrap">
+            <div className="pg-how-head rv">
+              <h2 className="pg-h2">كيف بيشتغل البرنامج</h2>
+              <p className="pg-body">تلات مراحل لمدة 90 يوم، كلها بإشراف دكتور معاوية من أول يوم لآخر يوم.</p>
+            </div>
+            <ol className="pg-grow rv">
+              {steps.map((s, i) => (
+                <li key={s.title} className={`pg-stage s${i}`}>
+                  <div className="pg-tile"><span>{s.when}</span></div>
+                  <h3 className="pg-h3">{s.title}</h3>
+                  <p className="pg-body">{s.text}</p>
                 </li>
               ))}
             </ol>
-            <p className="body-large f-center" style={{ color: 'rgba(255,255,255,0.75)', marginTop: '2.5rem' }}>
-              أغلب مشاكلك حالياً قابلة إنها تنحل وترجع للطبيعي، بعد 5 سنين بيبقى الموضوع أصعب بكثير وقد تصل إلى أمراض مزمنة لا سمح الله. من خلال البرنامج بتكون فاهم جسمك وعندك خطة مخصصة لجسمك انت تسترجع بها صحتك وعافيتك بإذن الله.
+            <p className="pg-statement pg-how-close rv">
+              أغلب مشاكلك ليها أسباب ممكن نفهمها ونشتغل عليها، بعد 5 سنين بيبقى الموضوع أصعب بكثير وقد تصل إلى أمراض مزمنة لا سمح الله. من خلال البرنامج بتكون فاهم جسمك وعندك خطة مخصصة لجسمك انت تسترجع بها صحتك وعافيتك بإذن الله.
             </p>
           </div>
         </section>
 
-        <section className="f-section deeper f-reveal" data-testid="deliverables-section">
-          <div className="f-wrap">
-            {sectionHead('برنامج صحة صمم خصيصاً لك', 'كل خطوة فيه مبنية على الأدلة العلمية، وعلى تحاليلك انت.')}
-            <ul className="f-grid-3">
+        {/* 4. What's included */}
+        <section id="included" className="pg-ch c-blue" data-testid="deliverables-section">
+          <div className="pg-wrap pg-pin">
+            <div className="pg-pin-head">
+              <h2 className="pg-h2">برنامج صحة صمم خصيصاً لك</h2>
+              <p className="pg-body">كل خطوة فيه مبنية على الأدلة العلمية، وعلى تحاليلك انت.</p>
+            </div>
+            <ul className="pg-rows">
               {deliverables.map((d) => (
-                <li key={d.title} className="f-card top">
-                  <div className="f-icon"><d.icon size={24} /></div>
-                  <h3>{d.title}</h3>
-                  <p>{d.text}</p>
+                <li key={d.title} className="rv">
+                  <h3 className="pg-h3">{d.title}</h3>
+                  <p className="pg-body">{d.text}</p>
                 </li>
               ))}
             </ul>
           </div>
         </section>
 
-        <section className="f-section lighter f-reveal" data-testid="testimonials-section">
-          <div className="f-wrap">
-            {sectionHead('آراء العملاء', 'رجال أعمال وموظفين أصحاب مسؤوليات عالية حولوا صحتهم وأدائهم')}
-            <div className="f-grid-2">
-              {testimonials.map((t) => (
-                <article key={t.name} className="f-card top f-quote">
-                  <span className="stars" aria-hidden="true">{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={14} fill="currentColor" />)}</span>
-                  <blockquote>"{t.text}"</blockquote>
-                  <p className="result">✅ {t.result}</p>
-                  <footer><strong>{t.name}</strong><span>{t.place}</span></footer>
-                </article>
-              ))}
-            </div>
-            <div className="f-center" style={{ marginTop: '3rem' }}>
-              {cta('testimonials', 'شوف البرنامج مناسب ليك ولا لا')}
-            </div>
-          </div>
-        </section>
-
-        <section className="f-section deeper f-reveal" data-testid="doctor-section">
-          <div className="f-wrap f-doctor">
-            <figure className="f-doctor-figure">
-              <img src={DOCTOR_IMG} alt="دكتور معاوية" width="640" height="640" loading="lazy" decoding="async" />
-            </figure>
-            <div>
-              <h2 className="heading-1">تعرّف على طبيبك</h2>
-              <p className="body-large">
-                أنا د. محمد معاوية، طبيب باطنية مقيم بمارس الطب الوظيفي أونلاين. بقرا تحاليلك بالمدى الوظيفي، بدوّر على السبب الجذري، وببني ليك خطة بتناسب شغلك وحياتك عشان تتخلص وتحمي نفسك من الأمراض المزمنة.
+        {/* 5. Why me */}
+        <section id="doctor" className="pg-ch c-paper pg-ch-tight" data-testid="doctor-section">
+          <div className="pg-panel">
+            <h2 className="pg-h2 pg-panel-h rv">تعرّف على طبيبك</h2>
+            <div className="pg-panel-b rv">
+              <p className="pg-body">
+                أنا د. محمد معاوية، طبيب باطنية مقيم بمارس الطب الوظيفي أونلاين. بقرا تحاليلك بالمدى الوظيفي، بدوّر على السبب الجذري، وببني ليك خطة بتناسب شغلك وحياتك عشان تشتغل على تقليل عوامل الخطر للأمراض المزمنة.
               </p>
-              <p className="body-large" style={{ marginTop: '1rem' }}>
+              <p className="pg-body">
                 بدأت من إصابة رباط صليبي وأنا بلعب لفريق الجامعة، وبعدها وصلت 105 كيلو تحت ضغط المناوبات والدراسة. تعلمت العلم وطبقته على نفسي، واشتغلت طبيب لفريق Alpha Athlete. وحالياً أثناء عملي في المستشفى بشوف كل أسبوع رجال ناجحين خسروا صحتهم وهم بيبنوا شغلهم. عشان كدا بنيت البرنامج دا.
               </p>
-              <p className="body-large" style={{ marginTop: '1rem', color: '#fff', fontWeight: 700 }}>
+              <p className="pg-body pg-strong">
                 أساعدك تفهم جسمك من تحاليلك وتبني خطة تناسب حياتك، حتى تحصل على طاقة وتركيز يدعمان نجاحك.
               </p>
-              <ul className="f-facts">
+              <ul className="pg-facts">
                 {doctorFacts.map((f) => <li key={f.small}><strong>{f.big}</strong><span>{f.small}</span></li>)}
               </ul>
+              <figure className="pg-lecture">
+                <img src={IMG('lecture.jpg')} alt="د. معاوية يقدم محاضرة عن البروتين" width="465" height="295" loading="lazy" decoding="async" />
+              </figure>
+              {cta('doctor', { sub: false })}
             </div>
+              <figure className="pg-arch rv">
+                <img src={IMG('portrait-ward.jpg')} alt="دكتور معاوية في المستشفى" width="1000" height="1165" loading="lazy" decoding="async" />
+              </figure>
           </div>
         </section>
 
-        <section className="f-section lighter f-reveal" data-testid="target-audience-section">
-          <div className="f-wrap">
-            {sectionHead('البرنامج مش لكل حد', 'بقبل عدد محدود كل شهر حسب جدولي في المستشفى، عشان أقدر أتابع كل مشترك بنفسي. التقييم بيحدد لو كنت مناسب، ولو مش مناسب بقولها ليك بوضوح.')}
-            <div className="f-grid-2">
-              <div className="f-card top f-fit-col yes">
-                <h3>البرنامج ليك لو</h3>
-                <ul>{fitYes.map((i) => <li key={i}><CheckCircle2 size={20} aria-hidden="true" /><span>{i}</span></li>)}</ul>
-              </div>
-              <div className="f-card f-fit-col no">
-                <h3>مش ليك لو</h3>
-                <ul>{fitNo.map((i) => <li key={i}><XCircle size={20} aria-hidden="true" /><span>{i}</span></li>)}</ul>
-              </div>
+        {/* 6. Client results (already on the page) */}
+        <section id="results" className="pg-ch c-gold" data-testid="testimonials-section">
+          <div className="pg-wrap">
+            <div className="pg-res-head rv">
+              <h2 className="pg-h2 pg-h2-xl">آراء العملاء</h2>
+              <p className="pg-body">رجال أعمال وموظفين أصحاب مسؤوليات عالية حولوا صحتهم وأدائهم</p>
+              <p className="pg-body pg-strong">معدل رضا 4.9/5 من العشرات من العملاء</p>
             </div>
+            <div className="pg-quotes">
+              {testimonials.map((t) => (
+                <figure key={t.name} className="pg-quote rv">
+                  <blockquote className="pg-body">«{t.text}»</blockquote>
+                  <p className="pg-quote-result">{t.result}</p>
+                  <figcaption>{t.name}، {t.place}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <div className="rv">{cta('testimonials')}</div>
           </div>
         </section>
 
-        <section className="f-section deeper f-reveal" data-testid="faq-section">
-          <div className="f-wrap">
-            {sectionHead('الأسئلة الشائعة')}
-            <div className="f-faq">
-              <Accordion type="single" collapsible className="w-full">
-                {faqs.map((f, idx) => (
-                  <AccordionItem key={f.q} value={`item-${idx}`} style={{ borderColor: 'rgba(255,255,255,0.1)' }}>
-                    <AccordionTrigger className="trigger">{f.q}</AccordionTrigger>
-                    <AccordionContent className="content">{f.a}</AccordionContent>
-                  </AccordionItem>
+        {/* 7. Guarantee and common questions */}
+        <section id="faq" className="pg-ch c-navy" data-testid="faq-section">
+          <div className="pg-wrap">
+            <div className="pg-guarantee rv">
+              <h2 className="pg-h2 pg-h2-xl">ضمان استرجاع 30 يوم</h2>
+              <p className="pg-statement">{guarantee ? guarantee.a.replace('ضمان استرجاع 30 يوم. ', '') : ''}</p>
+            </div>
+            <div className="pg-faq">
+              <h2 className="pg-h2 pg-faq-h rv">الأسئلة الشائعة</h2>
+              <div className="pg-faq-list">
+                {faqList.map((f) => (
+                  <details key={f.q} name="faq" className="pg-qa rv">
+                    <summary><span>{f.q}</span><i aria-hidden="true" /></summary>
+                    <p>{f.a}</p>
+                  </details>
                 ))}
-              </Accordion>
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="hero-section f-reveal" style={{ minHeight: '60vh' }} data-testid="final-cta-section">
-          <div className="hero-content">
-            <h2 className="heading-hero" style={{ color: 'white', marginBottom: '1rem' }}>جاهز للخطوة التالية؟</h2>
-            <p className="body-large" style={{ color: 'rgba(255,255,255,0.8)', maxWidth: '600px', margin: '0 auto 2rem' }}>
-              تقييم قصير بياخد دقيقة. لو البرنامج مناسب ليك بتحجز مكالمة تعريفية قصيرة مع د. معاوية وبنشرح ليك التفاصيل والخطوة الجاية.
-              ولو مش مناسب، بقولها ليك بصراحة وبوجهك للبديل الأنسب.
-            </p>
-            {cta('final')}
-            <div>{trustLine}</div>
-            <p className="f-guarantee">
-              <Shield size={16} aria-hidden="true" />
-              <span>ضمان استرجاع 30 يوم · عدد محدود من الأماكن</span>
-            </p>
+        {/* 8. Apply for the free call */}
+        <section id="apply" className="pg-ch c-paper pg-apply" data-testid="final-cta-section">
+          <div className="pg-wrap">
+            <h2 className="pg-display rv">جاهز للخطوة التالية؟</h2>
+            <div className="pg-apply-row rv">
+              <div>
+                <p className="pg-statement">
+                  تقييم قصير بياخد دقيقة. لو البرنامج مناسب ليك بتحجز مكالمة تعريفية قصيرة مع د. معاوية وبنشرح ليك التفاصيل والخطوة الجاية. ولو مش مناسب، بقولها ليك بصراحة وبوجهك للبديل الأنسب.
+                </p>
+                <p className="pg-body pg-strong">مدة المكالمة عشرين دقيقة، بنتعرف أكثر على وضعك ونوجهك للخطة الأنسب لك.</p>
+              </div>
+              <div>
+                {cta('final')}
+                {trustLine}
+                <p className="pg-body">ضمان استرجاع 30 يوم</p>
+              </div>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="footer-executive">
-        <div className="container">
-          <p className="body-small" style={{ color: 'rgba(255,255,255,0.6)', marginBottom: '1rem' }}>
-            هذه خدمة تعليم صحي وتوجيه وتفسير للتحاليل، وليست بديلاً عن التشخيص أو العلاج الطبي المباشر. لا توقف أو تقلل أي علاج موصوف لك دون مراجعة طبيبك.
-          </p>
-          <p className="caption" style={{ color: 'rgba(255,255,255,0.5)', marginBottom: '0.5rem' }}>
-            <Link to="/privacy" style={{ color: 'rgba(255,255,255,0.6)' }}>سياسة الخصوصية</Link>
-          </p>
-          <p className="caption" style={{ color: 'rgba(255,255,255,0.4)' }}>© {new Date().getFullYear()} دكتور معاوية. جميع الحقوق محفوظة.</p>
-        </div>
+      <footer className="pg-foot">
+        <p className="pg-foot-mark">دكتور معاوية</p>
+        <p className="pg-small">
+          هذه خدمة تعليم صحي وتوجيه وتفسير للتحاليل، وليست بديلاً عن التشخيص أو العلاج الطبي المباشر. لا توقف أو تقلل أي علاج موصوف لك دون مراجعة طبيبك.
+        </p>
+        <p className="pg-small"><Link to="/privacy">سياسة الخصوصية</Link> · © {new Date().getFullYear()} دكتور معاوية. جميع الحقوق محفوظة.</p>
       </footer>
 
-      <div className={`f-sticky ${stickyVisible ? 'show' : ''}`} aria-hidden={!stickyVisible}>
-        <button type="button" className="f-btn f-btn-primary" onClick={() => startQuiz('sticky')} tabIndex={stickyVisible ? 0 : -1}>
-          ابدأ التقييم المجاني
-          <ArrowLeft size={18} aria-hidden="true" />
+      <div className={`pg-sticky ${stickyVisible ? 'show' : ''}`} aria-hidden={!stickyVisible}>
+        <button type="button" className="pg-btn" onClick={() => startQuiz('sticky')} tabIndex={stickyVisible ? 0 : -1}>
+          <span>{CTA_LABEL}</span>
+          <ArrowLeft size={20} strokeWidth={2.5} aria-hidden="true" />
         </button>
       </div>
     </div>
