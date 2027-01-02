@@ -6,7 +6,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '../components/ui/accordion';
-import { CheckCircle2, XCircle, Star, Shield, Lock, FileText, TrendingUp, Clock, MessageSquare, Utensils, Moon, Pill, Stethoscope, ArrowLeft } from 'lucide-react';
+import { CheckCircle2, XCircle, Star, Shield, Lock, FileText, TrendingUp, Clock, MessageSquare, Utensils, Moon, Pill, Stethoscope, ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { captureAttribution, track } from '../lib/funnel';
 import '../styles/funnel.css';
 
@@ -41,6 +41,7 @@ const testimonials = [
   { name: 'عبدالرحمن', place: 'الإمارات', text: 'الحمد الله أنا وصلت لأفضل مستوى لياقة وصحة من ايام المدرسة بفضل اللّٰه ثم مختبر العقل الي كان مو بس نظام غذائي وتمرين بس, غير أسلوب حياتي كامل للأفضل الحمدالله مشكورين يادكتور ومستمرين ان شاءالله', result: 'النتيجة: أفضل مستوى لياقة في حياته خلال 8 أسابيع' },
   { name: 'ماجد', place: 'الإمارات', text: 'بخصوص فحوصات الدم والضغط الحمدلله صارت طبيعية والكلسترول حتى نزل اكثر من ما الدكاترة توقعوا وصارت الفحوصات كلها ممتازة و استغنيت عن فكرة اني ابدا باي حبوب ضغط وكلسترول شكرا لك يادكتور', result: 'النتيجة: الضغط والكلسترول رجعوا للمعدل الطبيعي في التحاليل' },
   { name: 'عمر', place: 'السعودية', text: 'شكرا يادكتور معاوية يااخي، بكرة ان شاء الله اخر يوم تنشيف. الفضل ليك ياكوتش اجتهدت معانا ووصلنا للشكل الخرافي دا. اكتر شي تعلمته انه مهما كانت ظروفك صعبة بتقدر تحقق اهدافك تعلمت منك الكثير يادكتورماقصرت', result: 'النتيجة: تغير شكل الجسم بالكامل رغم جدول العمل الضاغط' },
+  { name: 'هيثم', place: 'الإمارات', text: 'كنت أجرب أشياء كثيرة بدون خطة واضحة. اللي فرق معي في برنامجك إنه ما كان مجرد جدول تدريب أو نظام غذائي. كان فيه فهم لهدفي، وتنظيم لحياتي، وتعديل مستمر حسب تقدمي.' },
   { name: 'راشد', place: 'الإمارات', text: 'اليوم كملت سنة كاملة مع الدكتور معاوية، والنتيجة ما كانت بس في الجسم، الي الناس ما يتكلمون عنه هو الصلابة الذهنية والنفسية بعد. تفصيل على كيفك، متابعة من القلب، والعقل السليم في الجسم السليم.', result: 'النتيجة: تغيير جذري في الجسم والعقلية خلال سنة كاملة' },
 ];
 
@@ -83,6 +84,19 @@ const CTA_SUB = 'قدم طلبك للبرنامج عن طريق ملء النم�
 const Landing = () => {
   const navigate = useNavigate();
   const [stickyVisible, setStickyVisible] = useState(false);
+  const [review, setReview] = useState(0);
+  const touchX = useRef(null);
+  const nextReview = () => setReview((i) => (i + 1) % testimonials.length);
+  const prevReview = () => setReview((i) => (i - 1 + testimonials.length) % testimonials.length);
+  const onTouchStart = (e) => { touchX.current = e.touches[0].clientX; };
+  const onTouchEnd = (e) => {
+    if (touchX.current == null) return;
+    const dx = e.changedTouches[0].clientX - touchX.current;
+    touchX.current = null;
+    if (Math.abs(dx) < 40) return;
+    // RTL: swiping right brings the next review, swiping left goes back
+    if (dx > 0) nextReview(); else prevReview();
+  };
   const heroRef = useRef(null);
 
   useEffect(() => {
@@ -273,14 +287,25 @@ const Landing = () => {
         <section className="f-section deeper f-reveal" data-testid="testimonials-section">
           <div className="f-wrap">
             {sectionHead('آراء العملاء', null)}
-            <div className="f-quotes">
-              {testimonials.map((t) => (
-                <article key={t.name} className="f-card top f-quote">
-                  <span className="stars" aria-hidden="true">{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={14} fill="currentColor" />)}</span>
-                  <blockquote>"{t.text}"</blockquote>
-                  <footer><strong>{t.name}</strong><span>{t.place}</span></footer>
-                </article>
-              ))}
+            <div className="f-review" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} aria-roledescription="carousel" aria-label="آراء العملاء">
+              {(() => {
+                const t = testimonials[review];
+                return (
+                  <article key={t.name} className="f-card top f-quote" aria-live="polite">
+                    <span className="stars" aria-hidden="true">{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={16} fill="currentColor" />)}</span>
+                    <blockquote>"{t.text}"</blockquote>
+                    <footer><strong>{t.name}</strong><span>{t.place}</span></footer>
+                  </article>
+                );
+              })()}
+              <div className="f-review-nav">
+                <button type="button" className="f-review-btn" onClick={prevReview} aria-label="الرأي السابق"><ChevronRight size={22} /></button>
+                <span className="f-review-dots" aria-hidden="true">
+                  {testimonials.map((t, i) => <span key={t.name} className={i === review ? 'on' : ''} />)}
+                </span>
+                <span className="sr-only">{review + 1} من {testimonials.length}</span>
+                <button type="button" className="f-review-btn" onClick={nextReview} aria-label="الرأي التالي"><ChevronLeft size={22} /></button>
+              </div>
             </div>
             <div className="f-center" style={{ marginTop: '3rem' }}>
               {cta('testimonials')}

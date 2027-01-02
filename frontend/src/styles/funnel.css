@@ -391,3 +391,19 @@
 .f-guarantee, .f-call-note { font-size: 1.05rem; }
 .f-hero-photo figcaption span { font-size: 0.98rem; color: rgba(255, 255, 255, 0.9); }
 .funnel .footer-executive .body-small { font-size: 0.95rem; color: rgba(255, 255, 255, 0.75) !important; }
+
+/* Reviews: one at a time, arrows loop back to the first */
+.f-review { max-width: 640px; margin: 0 auto; touch-action: pan-y; }
+.f-review .f-quote { min-height: 17rem; animation: f-step-in 260ms var(--f-ease-out); }
+.f-review .f-quote blockquote { font-size: 1.15rem; line-height: 1.85; }
+.f-review-nav { display: flex; align-items: center; justify-content: center; gap: 1.25rem; margin-top: 1.25rem; }
+.f-review-btn { width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.25); color: #fff;
+  transition: transform 160ms var(--f-ease-out), background-color 150ms ease; -webkit-tap-highlight-color: transparent; }
+.f-review-btn:active { transform: scale(0.94); }
+@media (hover: hover) and (pointer: fine) { .f-review-btn:hover { background: rgba(255,255,255,0.16); } }
+.f-review-dots { display: inline-flex; gap: 0.45rem; }
+.f-review-dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.3); transition: background-color 200ms ease, transform 200ms var(--f-ease-out); }
+.f-review-dots span.on { background: #fff; transform: scale(1.25); }
+.funnel .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .f-review .f-quote { animation-name: f-step-fade; } }
