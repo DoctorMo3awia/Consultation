@@ -287,7 +287,7 @@ const Landing = () => {
         <section className="f-section deeper f-reveal" data-testid="testimonials-section">
           <div className="f-wrap">
             {sectionHead('آراء العملاء', null)}
-            <div className="f-review" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} aria-roledescription="carousel" aria-label="آراء العملاء">
+            <div className="f-review" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onKeyDown={(e) => { if (e.key === 'ArrowLeft') nextReview(); if (e.key === 'ArrowRight') prevReview(); }} aria-roledescription="carousel" aria-label="آراء العملاء">
               {(() => {
                 const t = testimonials[review];
                 return (
@@ -355,10 +355,10 @@ const Landing = () => {
           <p className="body-small" style={{ color: 'rgba(255,255,255,0.6)', marginBottom: '1rem' }}>
             هذه خدمة تعليم صحي وتوجيه وتفسير للتحاليل، وليست بديلاً عن التشخيص أو العلاج الطبي المباشر. لا توقف أو تقلل أي علاج موصوف لك دون مراجعة طبيبك.
           </p>
-          <p className="caption" style={{ color: 'rgba(255,255,255,0.5)', marginBottom: '0.5rem' }}>
-            <Link to="/privacy" style={{ color: 'rgba(255,255,255,0.6)' }}>سياسة الخصوصية</Link>
+          <p className="caption" style={{ color: 'rgba(255,255,255,0.8)', marginBottom: '0.5rem' }}>
+            <Link to="/privacy" style={{ color: 'rgba(255,255,255,0.85)' }}>سياسة الخصوصية</Link>
           </p>
-          <p className="caption" style={{ color: 'rgba(255,255,255,0.4)' }}>© {new Date().getFullYear()} دكتور معاوية. جميع الحقوق محفوظة.</p>
+          <p className="caption" style={{ color: 'rgba(255,255,255,0.7)' }}>© {new Date().getFullYear()} دكتور معاوية. جميع الحقوق محفوظة.</p>
         </div>
       </footer>
 

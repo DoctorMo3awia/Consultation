@@ -106,6 +106,8 @@ const Quiz = () => {
 
   const submitContact = (e) => {
     e.preventDefault();
+    const trap = e.currentTarget.elements.namedItem('website');
+    const isBot = Boolean(trap && trap.value);
     const errs = {};
     if (contact.name.trim().length < 2) errs.name = 'اكتب اسمك';
     const phone = normalizePhone(contact.phone, contact.country);
@@ -131,7 +133,7 @@ const Quiz = () => {
     clarityEvent('form_submitted');
     track('quiz_complete', { qualified: result.qualified, score: result.score });
     track('Lead', { content_name: result.qualified ? 'qualified' : 'not_qualified', value: result.qualified ? LEAD_VALUE_AED : 0, currency: 'AED' });
-    deliverLead(newLead);
+    if (!isBot) deliverLead(newLead);
   };
 
   const openCalendly = () => {
@@ -141,7 +143,7 @@ const Quiz = () => {
 
   return (
     <div className="funnel f-quiz" data-testid="quiz-page">
-      <div className="f-quiz-top">
+      <header className="f-quiz-top">
         <div className="f-brand">دكتور معاوية</div>
         {!done && (
           <button type="button" className="f-quiz-back" onClick={goBack} aria-label="رجوع">
@@ -149,15 +151,15 @@ const Quiz = () => {
             رجوع
           </button>
         )}
-      </div>
-      <div className="f-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+      </header>
+      <div className="f-progress" role="progressbar" aria-label="تقدم التقييم" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
         <span style={{ transform: `scaleX(${progress / 100})` }} />
       </div>
       <p className="f-progress-label">
         {done ? 'اكتمل التقييم' : `السؤال ${Math.min(step + 1, TOTAL_STEPS)} من ${TOTAL_STEPS}`}
       </p>
 
-      <div className="f-quiz-body">
+      <main className="f-quiz-body">
         {notFit ? (
           <NotFit onHome={() => navigate('/')} />
         ) : lead && !lead.qualified ? (
@@ -166,7 +168,7 @@ const Quiz = () => {
           <Result lead={lead} onCalendly={openCalendly} />
         ) : isContactStep ? (
           <form onSubmit={submitContact} noValidate>
-            <h2 className="f-quiz-q">الخطوة الأخيرة: أين نرسل لك النتيجة؟</h2>
+            <h1 className="f-quiz-q">الخطوة الأخيرة: أين نرسل لك النتيجة؟</h1>
             <p className="f-quiz-hint">ستظهر النتيجة فوراً، وإن كان البرنامج مناسباً لك تحجز مكالمة تعريفية مع د. معاوية مباشرة.</p>
             <div className="f-field">
               <label htmlFor="lead-name">اسمك</label>
@@ -214,11 +216,12 @@ const Quiz = () => {
               اعرض نتيجتي
               <ArrowLeft size={20} aria-hidden="true" />
             </button>
-            <p className="f-consent">بإرسال بياناتك توافق على أن نتواصل معك بخصوص البرنامج. لا نشارك بياناتك مع أي طرف ثالث.</p>
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="f-trap" />
+            <p className="f-consent">بإرسال بياناتك توافق على أن يتواصل معك د. معاوية أو فريقه عبر واتساب بخصوص طلبك فقط، ويمكنك طلب إيقاف الرسائل في أي وقت. لا نشارك بياناتك مع أي طرف ثالث.</p>
           </form>
         ) : (
           <div key={question.id}>
-            <h2 className="f-quiz-q">{question.title}</h2>
+            <h1 className="f-quiz-q">{question.title}</h1>
             {question.hint && <p className="f-quiz-hint">{question.hint}</p>}
             <div className="f-options" role={question.multiple ? 'group' : 'radiogroup'} aria-label={question.title}>
               {question.options.map((opt) => {
@@ -247,7 +250,7 @@ const Quiz = () => {
             )}
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 };
@@ -293,7 +296,7 @@ const Result = ({ lead, onCalendly }) => {
 
   return (
       <div className="f-result" data-testid="result-qualified">
-        <h2 className="f-quiz-q">{firstName}، البرنامج مناسب لك</h2>
+        <h1 className="f-quiz-q">{firstName}، البرنامج مناسب لك</h1>
         <p className="f-lead">
           إجاباتك تطابق الحالات التي أعمل عليها ونحقق فيها أفضل النتائج. وفي أغلب الحالات المشابهة يكون السبب خللاً هرمونياً أيضياً يظهر في التحاليل عند قراءتها بشكل صحيح. {lead.hot ? 'وبما أنك مستعد للبدء خلال أسبوع، يمكننا حجز مكان لك في الدفعة القادمة.' : 'الخطوة التالية بسيطة: احجز مكالمة تعريفية قصيرة مع د. معاوية.'}
         </p>
@@ -337,7 +340,7 @@ const NotFit = ({ onHome }) => {
   useEffect(() => { clarityEvent('not_fit_shown'); }, []);
   return (
   <div className="f-result" data-testid="result-not-qualified">
-    <h2 className="f-quiz-q">شكراً على صراحتك</h2>
+    <h1 className="f-quiz-q">شكراً على صراحتك</h1>
     <p className="f-lead">البرنامج غير مناسب لك حالياً، لكن يمكنك البدء بخطوة أبسط:</p>
     <a className="f-btn f-btn-primary f-btn-block" href={LINKS.guide} target="_blank" rel="noopener noreferrer" data-testid="notfit-guide" onClick={() => track('guide_click')}>
       دليل التغذية

@@ -407,3 +407,4 @@
 .f-review-dots span.on { background: #fff; transform: scale(1.25); }
 .funnel .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .f-review .f-quote { animation-name: f-step-fade; } }
+.f-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
