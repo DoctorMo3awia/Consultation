@@ -366,3 +366,28 @@
   .f-quotes::-webkit-scrollbar { display: none; }
   .f-quotes > * { flex: 0 0 86%; scroll-snap-align: center; }
 }
+
+/* Readability pass: fewer words, larger type, stronger contrast */
+.funnel .body-large { font-size: 1.15rem; line-height: 1.75; }
+.funnel .heading-1 { font-size: clamp(1.75rem, 5.5vw, 2.4rem); font-weight: 800; line-height: 1.3; }
+.f-section-head { margin-bottom: 2.25rem; }
+.f-section-head .body-large, .f-doctor .body-large, .f-hero-text .f-hero-lede { color: rgba(255, 255, 255, 0.92); }
+.f-cta-sub { font-size: 1rem; color: rgba(255, 255, 255, 0.88); }
+.f-trust, .f-rating { font-size: 0.95rem; color: rgba(255, 255, 255, 0.82); }
+.f-pair .pain { font-size: 1.15rem; color: #fff; }
+.f-rules > li { padding: 1.1rem 0; }
+.f-timeline h3 { font-size: 1.3rem; }
+.f-timeline .when { font-size: 0.95rem; }
+.f-timeline li > p:last-child { color: rgba(255, 255, 255, 0.9); font-size: 1.08rem; }
+.f-checks li { font-size: 1.12rem; }
+.f-facts strong { font-size: 1.5rem; }
+.f-facts span { color: rgba(255, 255, 255, 0.85); font-size: 1rem; }
+.f-card p, .f-quote blockquote { color: rgba(255, 255, 255, 0.9); font-size: 1.05rem; }
+.f-quote footer span { color: rgba(255, 255, 255, 0.75); }
+.f-fit-col li { font-size: 1.08rem; color: #fff; }
+.f-fit-col h3 { font-size: 1.3rem; }
+.f-faq .trigger { font-size: 1.12rem; }
+.f-faq .content { font-size: 1.05rem; color: rgba(255, 255, 255, 0.9); }
+.f-guarantee, .f-call-note { font-size: 1.05rem; }
+.f-hero-photo figcaption span { font-size: 0.98rem; color: rgba(255, 255, 255, 0.9); }
+.funnel .footer-executive .body-small { font-size: 0.95rem; color: rgba(255, 255, 255, 0.75) !important; }

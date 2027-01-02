@@ -7,7 +7,7 @@ import {
   AccordionTrigger,
 } from '../components/ui/accordion';
 import { CheckCircle2, XCircle, Star, Shield, Lock, FileText, TrendingUp, Clock, MessageSquare, Utensils, Moon, Pill, Stethoscope, ArrowLeft } from 'lucide-react';
-import { TOTAL_STEPS, captureAttribution, track } from '../lib/funnel';
+import { captureAttribution, track } from '../lib/funnel';
 import '../styles/funnel.css';
 
 const DOCTOR_IMG = `${process.env.PUBLIC_URL}/doctor.jpg`;
@@ -23,9 +23,9 @@ const symptoms = [
 ];
 
 const steps = [
-  { icon: FileText, when: 'الأسبوع الأول', title: 'تحاليلك', text: 'بنحدد ليك قائمة التحاليل المناسبة لحالتك، وبتعملها في أي مختبر قريب منك.' },
-  { icon: TrendingUp, when: 'بعد التحاليل', title: 'التحليل الوظيفي والخطة', text: 'بقرا تحاليلك بالمدى الوظيفي والتقليدي جنب بعض، بنلقى السبب الجذري، وبنبني خطة تغذية علاجية وبروتوكول نمط حياة ونوم ومكملات، كلها مبنية على الأدلة.' },
-  { icon: Clock, when: 'طوال 90 يوم', title: 'المتابعة الطبية', text: 'متابعة طبية كل أسبوعين بنعدّل فيها الخطة حسب استجابة جسمك، ومتابعة واتساب بينهم لأي سؤال.' },
+  { icon: FileText, when: 'الأسبوع الأول', title: 'تحاليلك', text: 'بنحدد التحاليل المناسبة، وبتعملها في أي مختبر قريب منك.' },
+  { icon: TrendingUp, when: 'بعد التحاليل', title: 'التحليل الوظيفي والخطة', text: 'بقرا تحاليلك بالمدى الوظيفي، بنلقى السبب الجذري، وببني خطتك.' },
+  { icon: Clock, when: 'طوال 90 يوم', title: 'المتابعة الطبية', text: 'متابعة كل أسبوعين، وواتساب بينهم لأي سؤال.' },
 ];
 
 const deliverables = [
@@ -177,8 +177,7 @@ const Landing = () => {
             </div>
 
             <p className="body-large f-hero-lede">
-              برنامج طبي 1:1 لمدة 90 يوم بإشراف دكتور معاوية، مبني على تحاليلك، لرجال الأعمال والمشغولين في الإمارات والخليج.
-              جاوب على {TOTAL_STEPS} أسئلة قصيرة وبقول ليك بصراحة البرنامج مناسب ليك ولا لا.
+              برنامج طبي 1:1 لمدة 90 يوم مع د. معاوية، مبني على تحاليلك.
             </p>
 
             <div className="f-rating" aria-label="تقييم 4.9 من 5">
@@ -191,7 +190,7 @@ const Landing = () => {
 
         <section className="f-section lighter f-reveal" data-testid="target-audience-section">
           <div className="f-wrap">
-            {sectionHead('البرنامج مش لكل حد', 'بقبل عدد محدود كل شهر حسب جدولي في المستشفى، عشان أقدر أتابع كل مشترك بنفسي. التقييم بيحدد لو كنت مناسب، ولو مش مناسب بقولها ليك بوضوح.')}
+            {sectionHead('البرنامج مش لكل حد', 'بقبل عدد محدود كل شهر عشان أتابع كل مشترك بنفسي.')}
             <div className="f-grid-2">
               <div className="f-card top f-fit-col yes">
                 <h3>البرنامج ليك لو</h3>
@@ -207,12 +206,11 @@ const Landing = () => {
 
         <section className="f-section deeper f-reveal" data-testid="pain-points-section">
           <div className="f-wrap">
-            {sectionHead('تحاليلك «طبيعية»، وانت لسه تعبان', 'مشكلتك مش في الالتزام لكن في غياب تشخيص صحيح لحالتك وبرنامج مبني خصيصاً لك. لو بتحس بواحدة من دي، دا بالضبط اللي بشتغل عليه، ودا اللي بيحصل في جسمك:')}
+            {sectionHead('تحاليلك «طبيعية»، وانت لسه تعبان', 'مشكلتك مش في الالتزام، في غياب تشخيص صحيح وخطة مبنية ليك.')}
             <ul className="f-rules">
               {symptoms.map((s) => (
                 <li key={s.pain} className="f-pair">
                   <p className="pain"><CheckCircle2 size={22} aria-hidden="true" /><span>{s.pain}</span></p>
-                  <p className="fix">{s.fix}</p>
                 </li>
               ))}
             </ul>
@@ -224,7 +222,7 @@ const Landing = () => {
 
         <section className="f-section lighter f-reveal" data-testid="program-details-section">
           <div className="f-wrap">
-            {sectionHead('كيف بيشتغل البرنامج', 'تلات مراحل لمدة 90 يوم، كلها بإشراف دكتور معاوية من أول يوم لآخر يوم.')}
+            {sectionHead('كيف بيشتغل البرنامج', null)}
             <ol className="f-timeline">
               {steps.map((s) => (
                 <li key={s.title}>
@@ -236,14 +234,14 @@ const Landing = () => {
               ))}
             </ol>
             <p className="body-large f-center" style={{ color: 'rgba(255,255,255,0.75)', marginTop: '2.5rem' }}>
-              أغلب مشاكلك ليها أسباب ممكن نفهمها ونشتغل عليها، بعد 5 سنين بيبقى الموضوع أصعب بكثير وقد تصل إلى أمراض مزمنة لا سمح الله. من خلال البرنامج بتكون فاهم جسمك وعندك خطة مخصصة لجسمك انت تسترجع بها صحتك وعافيتك بإذن الله.
+              أغلب مشاكلك ليها أسباب ممكن نفهمها ونشتغل عليها.
             </p>
           </div>
         </section>
 
         <section className="f-section deeper f-reveal" data-testid="deliverables-section">
           <div className="f-wrap">
-            {sectionHead('برنامج صحة صمم خصيصاً لك', 'كل خطوة فيه مبنية على الأدلة العلمية، وعلى تحاليلك انت.')}
+            {sectionHead('برنامج صحة صمم خصيصاً لك', null)}
             <ul className="f-checks">
               {deliverables.map((d) => (
                 <li key={d.title}>
@@ -260,13 +258,10 @@ const Landing = () => {
             <div>
               <h2 className="heading-1">تعرّف على طبيبك</h2>
               <p className="body-large">
-                أنا د. محمد معاوية، طبيب باطنية مقيم بمارس الطب الوظيفي أونلاين. بقرا تحاليلك بالمدى الوظيفي، بدوّر على السبب الجذري، وببني ليك خطة بتناسب شغلك وحياتك عشان تشتغل على تقليل عوامل الخطر للأمراض المزمنة.
+                أنا د. محمد معاوية، طبيب باطنية مقيم بمارس الطب الوظيفي أونلاين.
               </p>
               <p className="body-large" style={{ marginTop: '1rem' }}>
-                بدأت من إصابة رباط صليبي وأنا بلعب لفريق الجامعة، وبعدها وصلت 105 كيلو تحت ضغط المناوبات والدراسة. تعلمت العلم وطبقته على نفسي، واشتغلت طبيب لفريق Alpha Athlete. وحالياً أثناء عملي في المستشفى بشوف كل أسبوع رجال ناجحين خسروا صحتهم وهم بيبنوا شغلهم. عشان كدا بنيت البرنامج دا.
-              </p>
-              <p className="body-large" style={{ marginTop: '1rem', color: '#fff', fontWeight: 700 }}>
-                أساعدك تفهم جسمك من تحاليلك وتبني خطة تناسب حياتك، حتى تحصل على طاقة وتركيز يدعمان نجاحك.
+                وصلت 105 كيلو تحت ضغط المناوبات، وطبقت العلم على نفسي، واشتغلت طبيب لفريق Alpha Athlete. وفي المستشفى بشوف كل أسبوع رجال ناجحين خسروا صحتهم وهم بيبنوا شغلهم. عشان كدا بنيت البرنامج دا.
               </p>
               <ul className="f-facts">
                 {doctorFacts.map((f) => <li key={f.small}><strong>{f.big}</strong><span>{f.small}</span></li>)}
@@ -277,7 +272,7 @@ const Landing = () => {
 
         <section className="f-section deeper f-reveal" data-testid="testimonials-section">
           <div className="f-wrap">
-            {sectionHead('آراء العملاء', 'رجال أعمال وموظفين أصحاب مسؤوليات عالية حولوا صحتهم وأدائهم')}
+            {sectionHead('آراء العملاء', null)}
             <div className="f-quotes">
               {testimonials.map((t) => (
                 <article key={t.name} className="f-card top f-quote">
@@ -319,9 +314,6 @@ const Landing = () => {
         <section className="hero-section f-reveal" style={{ minHeight: '60vh' }} data-testid="final-cta-section">
           <div className="hero-content">
             <h2 className="heading-hero" style={{ color: 'white', marginBottom: '1rem' }}>جاهز للخطوة التالية؟</h2>
-            <p className="body-large" style={{ color: 'rgba(255,255,255,0.8)', maxWidth: '600px', margin: '0 auto 2rem' }}>
-              تقييم قصير بياخد دقيقة. لو البرنامج مناسب ليك بتحجز مكالمة تعريفية قصيرة مع د. معاوية وبنشرح ليك التفاصيل والخطوة الجاية.
-            </p>
             <p className="body-large f-call-note">مدة المكالمة عشرين دقيقة، بنتعرف أكثر على وضعك ونوجهك للخطة الأنسب لك.</p>
             {cta('final')}
             <div>{trustLine}</div>
