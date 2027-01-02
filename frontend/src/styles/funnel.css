@@ -172,11 +172,11 @@
   .js .f-reveal { opacity: 0; transform: translateY(16px); transition: opacity 500ms var(--f-ease-out), transform 500ms var(--f-ease-out); }
   .js .f-reveal.in { opacity: 1; transform: none; }
   /* Cards inside a section arrive one after another, 60ms apart */
-  .js .f-reveal :is(.f-grid-2, .f-grid-3) > * { opacity: 0; transform: translateY(8px); transition: opacity 400ms var(--f-ease-out), transform 400ms var(--f-ease-out), border-color 200ms ease, box-shadow 200ms ease; }
-  .js .f-reveal.in :is(.f-grid-2, .f-grid-3) > * { opacity: 1; transform: none; }
-  .js .f-reveal.in :is(.f-grid-2, .f-grid-3) > :nth-child(2) { transition-delay: 60ms, 60ms, 0ms, 0ms; }
-  .js .f-reveal.in :is(.f-grid-2, .f-grid-3) > :nth-child(3) { transition-delay: 120ms, 120ms, 0ms, 0ms; }
-  .js .f-reveal.in :is(.f-grid-2, .f-grid-3) > :nth-child(n+4) { transition-delay: 180ms, 180ms, 0ms, 0ms; }
+  .js .f-reveal :is(.f-grid-2, .f-grid-3, .f-rules, .f-timeline, .f-checks, .f-quotes) > * { opacity: 0; transform: translateY(8px); transition: opacity 400ms var(--f-ease-out), transform 400ms var(--f-ease-out), border-color 200ms ease, box-shadow 200ms ease; }
+  .js .f-reveal.in :is(.f-grid-2, .f-grid-3, .f-rules, .f-timeline, .f-checks, .f-quotes) > * { opacity: 1; transform: none; }
+  .js .f-reveal.in :is(.f-grid-2, .f-grid-3, .f-rules, .f-timeline, .f-checks, .f-quotes) > :nth-child(2) { transition-delay: 60ms, 60ms, 0ms, 0ms; }
+  .js .f-reveal.in :is(.f-grid-2, .f-grid-3, .f-rules, .f-timeline, .f-checks, .f-quotes) > :nth-child(3) { transition-delay: 120ms, 120ms, 0ms, 0ms; }
+  .js .f-reveal.in :is(.f-grid-2, .f-grid-3, .f-rules, .f-timeline, .f-checks, .f-quotes) > :nth-child(n+4) { transition-delay: 180ms, 180ms, 0ms, 0ms; }
 }
 
 /* ---------- Quiz page ---------- */
@@ -290,4 +290,79 @@
   .f-hero-cta .f-btn { width: 100%; }
   .f-hero-cta .f-cta { width: 100%; }
   .f-guarantee-card { padding: 2rem 1.25rem; margin-bottom: 3.5rem; }
+}
+
+/* ---------- De-slop pass: one big photo, bigger headline, fewer matching card grids ---------- */
+.funnel .hero-section { align-items: center; }
+.f-hero { width: 100%; max-width: 1160px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 3.5rem; align-items: center; }
+.f-hero-text { text-align: right; }
+.f-hero-photo { position: relative; margin: 0; grid-column: 2; grid-row: 1; border-radius: 1.5rem; overflow: hidden;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.55), 0 0 80px rgba(44, 70, 200, 0.35); }
+.f-hero-photo img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 100%; }
+.f-hero-photo figcaption { position: absolute; inset-inline: 0; bottom: 0; padding: 3rem 1.4rem 1.2rem; display: flex; flex-direction: column; gap: 0.15rem;
+  background: linear-gradient(180deg, transparent 0%, rgba(10, 12, 20, 0.85) 100%); text-align: right; }
+.f-hero-photo figcaption strong { color: #fff; font-size: 1.15rem; font-weight: 700; }
+.f-hero-photo figcaption span { color: rgba(255, 255, 255, 0.78); font-size: 0.9rem; }
+.f-hero-text { grid-column: 1; grid-row: 1; }
+.funnel .f-hero-title { margin: 0; max-width: none; font-size: clamp(2.35rem, 4.6vw, 3.9rem); line-height: 1.18; font-weight: 800; letter-spacing: 0; }
+.f-hero-text .f-hero-cta { justify-items: start; margin: 2rem 0 1.5rem; }
+.f-hero-text .f-hero-cta .f-cta { justify-items: start; }
+.f-hero-text .f-cta-sub { text-align: right; margin: 0; }
+.f-hero-text .f-hero-lede { margin: 0; max-width: 34rem; font-size: 1.05rem; line-height: 1.8; }
+.f-hero-text .f-rating { justify-content: flex-start; }
+
+@media (max-width: 860px) {
+  .f-hero { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .f-hero-photo, .f-hero-text { grid-column: 1; }
+  .f-hero-text { grid-row: 2; }
+  .f-hero-photo img { aspect-ratio: 5 / 4; }
+  .f-hero-text .f-hero-cta, .f-hero-text .f-hero-cta .f-cta { justify-items: stretch; }
+  .f-hero-text .f-cta-sub { text-align: center; margin: 0 auto; }
+  .f-hero-text .f-hero-cta .f-trust { justify-content: center; }
+}
+@media (max-width: 640px) {
+  .funnel .hero-section { padding-top: 5rem; }
+  .funnel .f-hero-title { font-size: clamp(2.1rem, 9vw, 2.6rem); }
+  .f-hero-text .f-hero-cta { margin: 1.5rem 0 1.25rem; }
+}
+
+/* Symptoms: a ruled list, not six cards */
+.f-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
+.f-rules > li { padding: 1.4rem 0; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+@media (max-width: 767px) { .f-rules { grid-template-columns: minmax(0, 1fr); } }
+
+/* Program steps: a timeline */
+.f-timeline { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; counter-reset: none; }
+.f-timeline::before { content: ''; position: absolute; top: 22px; inset-inline: 22px; height: 2px; background: linear-gradient(90deg, rgba(143,163,255,0.15), rgba(143,163,255,0.6), rgba(143,163,255,0.15)); }
+.f-timeline li { position: relative; }
+.f-timeline .dot { position: relative; z-index: 1; width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: #16266E; border: 2px solid var(--f-blue-light); color: #fff; margin-bottom: 1rem; }
+.f-timeline .when { color: var(--f-blue-light); font-weight: 700; font-size: 0.85rem; margin-bottom: 0.25rem; }
+.f-timeline h3 { color: #fff; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.4rem; }
+.f-timeline li > p:last-child { color: rgba(255, 255, 255, 0.72); line-height: 1.75; }
+@media (max-width: 767px) {
+  .f-timeline { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; padding-inline-start: 0; }
+  .f-timeline::before { top: 22px; bottom: 22px; inset-inline: auto; right: 22px; width: 2px; height: auto; background: rgba(143,163,255,0.35); }
+  .f-timeline li { padding-inline-start: 4rem; }
+  .f-timeline .dot { position: absolute; right: 0; top: 0; margin: 0; }
+}
+
+/* What you get: a compact checklist */
+.f-checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 2rem; max-width: 960px; margin: 0 auto; }
+.f-checks li { display: flex; align-items: center; gap: 0.8rem; color: #fff; font-size: 1.05rem; font-weight: 600; padding: 0.9rem 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.f-checks svg { flex: none; color: var(--f-blue-light); }
+@media (max-width: 860px) { .f-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .f-checks { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+
+/* Doctor: text only now that the photo leads the page */
+.funnel .f-doctor { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+.f-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 640px) { .f-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Reviews: swipe on phones, two columns on wide screens */
+.f-quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+@media (max-width: 767px) {
+  .f-quotes { display: flex; gap: 0.9rem; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--f-gutter) * -1); padding: 0.25rem var(--f-gutter) 1rem; scrollbar-width: none; }
+  .f-quotes::-webkit-scrollbar { display: none; }
+  .f-quotes > * { flex: 0 0 86%; scroll-snap-align: center; }
 }
