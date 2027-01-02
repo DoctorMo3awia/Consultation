@@ -17,8 +17,8 @@ export const LINKS = {
 // Internal value sent with the qualified Lead event (ad optimisation only, never displayed).
 export const LEAD_VALUE_AED = 4995;
 
-// Optional: a webhook (Google Apps Script, Make, Zapier, n8n ...) that receives every lead as JSON.
-// Set REACT_APP_LEAD_WEBHOOK_URL at build time. When empty, leads are only delivered through WhatsApp.
+// Webhook that receives every lead as JSON (Google Apps Script -> Google Sheet, see google-apps-script/).
+// Set at build time from the LEAD_WEBHOOK_URL repository variable (deploy.yml). When empty, leads are not saved anywhere.
 export const LEAD_WEBHOOK_URL = process.env.REACT_APP_LEAD_WEBHOOK_URL || '';
 
 // A lead is "qualified" when its score reaches this value and no answer disqualified it.
@@ -235,10 +235,12 @@ export function whatsappUrl(message) {
 }
 
 export async function deliverLead(lead) {
-  try {
-    localStorage.setItem('last_lead', JSON.stringify(lead));
-  } catch (e) {
-    /* optional */
+  if (lead.phone) {
+    try {
+      localStorage.setItem('last_lead', JSON.stringify(lead));
+    } catch (e) {
+      /* optional */
+    }
   }
   if (!LEAD_WEBHOOK_URL) return;
   try {
