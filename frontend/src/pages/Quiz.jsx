@@ -166,8 +166,8 @@ const Quiz = () => {
           <Result lead={lead} onCalendly={openCalendly} />
         ) : isContactStep ? (
           <form onSubmit={submitContact} noValidate>
-            <h2 className="f-quiz-q">آخر خطوة: وين نرسل لك النتيجة؟</h2>
-            <p className="f-quiz-hint">بتشوف النتيجة فوراً، ولو البرنامج مناسب ليك بتحجز مكالمة تعريفية مع د. معاوية مباشرة.</p>
+            <h2 className="f-quiz-q">الخطوة الأخيرة: أين نرسل لك النتيجة؟</h2>
+            <p className="f-quiz-hint">ستظهر النتيجة فوراً، وإن كان البرنامج مناسباً لك تحجز مكالمة تعريفية مع د. معاوية مباشرة.</p>
             <div className="f-field">
               <label htmlFor="lead-name">اسمك</label>
               <input
@@ -206,15 +206,15 @@ const Quiz = () => {
                   data-testid="lead-phone"
                 />
               </div>
-              {phonePreview.e164 && !errors.phone && <small className="ok">بنتواصل معك على: <span dir="ltr">{phonePreview.display}</span></small>}
+              {phonePreview.e164 && !errors.phone && <small className="ok">سنتواصل معك على: <span dir="ltr">{phonePreview.display}</span></small>}
               {!phonePreview.e164 && !errors.phone && <small>{(COUNTRIES.find((c) => c.code === contact.country) || {}).hint}</small>}
               {errors.phone && <span className="err" role="alert">{errors.phone}</span>}
             </div>
             <button type="submit" className="f-btn f-btn-primary f-btn-block f-quiz-next" data-testid="lead-submit">
-              شوف نتيجتي
+              اعرض نتيجتي
               <ArrowLeft size={20} aria-hidden="true" />
             </button>
-            <p className="f-consent">بإرسال بياناتك بتوافق إننا نتواصل معك بخصوص البرنامج. ما بنشارك بياناتك مع أي طرف تالت.</p>
+            <p className="f-consent">بإرسال بياناتك توافق على أن نتواصل معك بخصوص البرنامج. لا نشارك بياناتك مع أي طرف ثالث.</p>
           </form>
         ) : (
           <div key={question.id}>
@@ -293,30 +293,30 @@ const Result = ({ lead, onCalendly }) => {
 
   return (
       <div className="f-result" data-testid="result-qualified">
-        <h2 className="f-quiz-q">{firstName}، البرنامج مناسب ليك</h2>
+        <h2 className="f-quiz-q">{firstName}، البرنامج مناسب لك</h2>
         <p className="f-lead">
-          إجاباتك بتطابق الحالات اللي بشتغل عليها وبنحقق فيها أفضل النتائج. أغلب اللي زيك بيكون السبب خلل هرموني أيضي بيبان في التحاليل لمن نقراها صح. {lead.hot ? 'وبما إنك جاهز تبدأ خلال أسبوع، بنقدر نحجز ليك مكان في الدفعة الجاية.' : 'الخطوة الجاية بسيطة: احجز مكالمة تعريفية قصيرة مع د. معاوية.'}
+          إجاباتك تطابق الحالات التي أعمل عليها ونحقق فيها أفضل النتائج. وفي أغلب الحالات المشابهة يكون السبب خللاً هرمونياً أيضياً يظهر في التحاليل عند قراءتها بشكل صحيح. {lead.hot ? 'وبما أنك مستعد للبدء خلال أسبوع، يمكننا حجز مكان لك في الدفعة القادمة.' : 'الخطوة التالية بسيطة: احجز مكالمة تعريفية قصيرة مع د. معاوية.'}
         </p>
         <div className="f-price-card" data-testid="result-stack">
-          <p className="f-price-kicker">برنامج لمدة 90 يوم بإشراف دكتور معاوية، كل خطوة فيه مبنية على الأدلة العلمية</p>
+          <p className="f-price-kicker">برنامج لمدة 90 يوماً بإشراف د. معاوية، كل خطوة فيه مبنية على الأدلة العلمية</p>
           <ul className="f-stack">
-            {['تحليل وظيفي لتحاليلك بالمدى الوظيفي', 'خطة تغذية علاجية مخصصة', 'بروتوكول نمط حياة ونوم', 'بروتوكول مكملات', 'متابعة طبية كل أسبوعين لمدة 90 يوم', 'متابعة واتساب طول البرنامج'].map((item) => (
+            {['تحليل وظيفي لتحاليلك بالمدى الوظيفي', 'خطة تغذية علاجية مخصصة', 'بروتوكول نمط حياة ونوم', 'بروتوكول مكملات', 'متابعة طبية كل أسبوعين لمدة 90 يوماً', 'متابعة عبر واتساب طوال البرنامج'].map((item) => (
               <li key={item}><Check size={18} aria-hidden="true" /><span>{item}</span></li>
             ))}
           </ul>
-          <p className="f-price-note">التفاصيل والتكلفة بنشرحها ليك في المكالمة · ضمان استرجاع 30 يوم · عدد محدود من الأماكن</p>
+          <p className="f-price-note">نشرح التفاصيل والتكلفة في المكالمة · ضمان استرداد لمدة 30 يوماً · عدد محدود من الأماكن</p>
         </div>
         <ul className="f-result-steps">
-          <li><Check size={20} aria-hidden="true" /><span>اختار وقت يناسبك من التقويم تحت واحجز مكالمتك التعريفية مع د. معاوية.</span></li>
-          <li><Check size={20} aria-hidden="true" /><span>في المكالمة بنراجع معك إجاباتك، بنجاوب أسئلتك، وبنحدد ليك البداية.</span></li>
-          <li><Check size={20} aria-hidden="true" /><span>لمن تقرر تبدأ، بتعمل تحاليلك في أقرب مختبر وبنبدأ التحليل والخطة.</span></li>
+          <li><Check size={20} aria-hidden="true" /><span>اختر وقتاً يناسبك من التقويم أدناه واحجز مكالمتك التعريفية مع د. معاوية.</span></li>
+          <li><Check size={20} aria-hidden="true" /><span>في المكالمة نراجع إجاباتك، ونجيب عن أسئلتك، ونحدد لك نقطة البداية.</span></li>
+          <li><Check size={20} aria-hidden="true" /><span>عندما تقرر البدء، تجري تحاليلك في أقرب مختبر ونبدأ التحليل والخطة.</span></li>
         </ul>
         <button type="button" className="f-btn f-btn-primary f-btn-block" onClick={onCalendly} data-testid="result-calendly-btn">
           <CalendarCheck size={20} aria-hidden="true" />
           احجز مكالمتك التعريفية
           <ExternalLink size={16} aria-hidden="true" />
         </button>
-        {calendlyState !== 'failed' && <p className="f-or">أو اختار وقتك مباشرة من هنا</p>}
+        {calendlyState !== 'failed' && <p className="f-or">أو اختر وقتك مباشرة من هنا</p>}
         <div className={`f-calendly ${calendlyState}`} data-testid="result-calendly" ref={calendlyRef}>
           <iframe
             title="حجز مكالمة تعريفية مع د. معاوية"
@@ -325,7 +325,7 @@ const Result = ({ lead, onCalendly }) => {
           />
           {calendlyState === 'loading' && <p className="note">جاري تحميل التقويم...</p>}
         </div>
-        <p className="f-trust"><Shield size={13} aria-hidden="true" /><span>مكالمة قصيرة مع د. معاوية · بدون بيع مباشر · لو البرنامج مش مناسب ليك بنقولها بوضوح</span></p>
+        <p className="f-trust"><Shield size={13} aria-hidden="true" /><span>مكالمة قصيرة مع د. معاوية · بلا بيع مباشر · وإن لم يكن البرنامج مناسباً لك نخبرك بوضوح</span></p>
       </div>
     );
 };
@@ -338,7 +338,7 @@ const NotFit = ({ onHome }) => {
   return (
   <div className="f-result" data-testid="result-not-qualified">
     <h2 className="f-quiz-q">شكراً على صراحتك</h2>
-    <p className="f-lead">البرنامج حالياً ما مناسب ليك، لكن تقدر تبدأ بخطوة أبسط:</p>
+    <p className="f-lead">البرنامج غير مناسب لك حالياً، لكن يمكنك البدء بخطوة أبسط:</p>
     <a className="f-btn f-btn-primary f-btn-block" href={LINKS.guide} target="_blank" rel="noopener noreferrer" data-testid="notfit-guide" onClick={() => track('guide_click')}>
       دليل التغذية
     </a>
