@@ -27,7 +27,7 @@ function doPost(e) {
   try {
     var lead = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     var sheet = getSheet_();
-    sheet.appendRow(toRow_(lead));
+    sheet.appendRow(toRow_(lead).map(safeCell_));
     if (NOTIFY_EMAIL && lead.qualified) notify_(lead);
     return json_({ ok: true });
   } catch (err) {
@@ -37,7 +37,7 @@ function doPost(e) {
       row[0] = new Date();
       row[2] = 'error: ' + err;
       row[HEADERS.length - 1] = (e && e.postData && e.postData.contents) || '';
-      getSheet_().appendRow(row);
+      getSheet_().appendRow(row.map(safeCell_));
     } catch (ignored) {}
     return json_({ ok: false, error: String(err) });
   } finally {
@@ -71,10 +71,9 @@ function toRow_(lead) {
     lead.submittedAt || '',
     lead.stage || 'completed',
     lead.name || '',
-    // Leading apostrophe keeps Sheets from turning +971... into a number.
-    phone ? "'" + phone : '',
+    phone,
     digits ? 'https://wa.me/' + digits : '',
-    lead.score == null ? '' : lead.score,
+    isFinite(Number(lead.score)) && lead.score !== '' && lead.score != null ? Number(lead.score) : '',
     lead.qualified ? 'yes' : 'no',
     lead.hot ? 'yes' : 'no',
     (lead.flags || []).join(', ')
@@ -85,6 +84,18 @@ function toRow_(lead) {
   row.push(lead.page || '');
   row.push(JSON.stringify(lead));
   return row;
+}
+
+/**
+ * Visitor text is written as plain text, never as a formula.
+ * Sheets treats a cell starting with = + - @ (also after leading spaces) as a formula,
+ * and tab / CR / LF starts are a known spreadsheet injection vector too.
+ * A leading apostrophe forces text and is hidden in the cell, so "+971..." still reads as "+971...".
+ */
+function safeCell_(value) {
+  if (typeof value !== 'string') return value;
+  if (/^[\s]*[=+\-@]/.test(value) || /^[\t\r\n]/.test(value)) return "'" + value;
+  return value;
 }
 
 function notify_(lead) {
