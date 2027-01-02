@@ -17,6 +17,9 @@
   --f-card-border: rgba(255, 255, 255, 0.1);
   --f-good: #4ade80;
   --f-gutter: 1.2rem;
+  /* Motion: strong custom curves; the built-in keywords are too soft */
+  --f-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --f-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .funnel { background: var(--f-navy); color: var(--f-ink); direction: rtl; text-align: right; overflow-x: hidden; font-family: var(--f-font); }
@@ -47,9 +50,12 @@
 .f-center { text-align: center; }
 
 /* Dark cards (as before) */
-.f-card { background: var(--f-card); border: 1px solid var(--f-card-border); border-radius: 0.75rem; padding: 1.5rem; transition: all 0.3s ease; }
+.f-card { background: var(--f-card); border: 1px solid var(--f-card-border); border-radius: 0.75rem; padding: 1.5rem; transition: border-color 200ms ease, box-shadow 200ms ease; }
 .f-card.top { border-top: 3px solid var(--f-blue-light); }
-.f-card:hover { border-color: rgba(143, 163, 255, 0.5); box-shadow: 0 0 20px rgba(44, 70, 200, 0.25); transform: translateY(-3px); }
+/* Cards are not clickable, so hover only lights the edge; a lift would promise a click that does nothing */
+@media (hover: hover) and (pointer: fine) {
+  .f-card:hover { border-color: rgba(143, 163, 255, 0.5); box-shadow: 0 0 20px rgba(44, 70, 200, 0.25); }
+}
 .f-icon { width: 48px; height: 48px; border-radius: 0.5rem; background: rgba(143, 163, 255, 0.16); display: flex; align-items: center; justify-content: center; color: var(--f-blue-light); margin-bottom: 1rem; }
 .f-card h3 { font-size: 1.1rem; font-weight: 600; color: #fff; margin-bottom: 0.4rem; }
 .f-card p { color: rgba(255,255,255,0.7); line-height: 1.7; }
@@ -57,26 +63,30 @@
 .f-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem; }
 
 /* Buttons: white glow primary (as before), outline secondary, WhatsApp green */
-@keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 15px rgba(255, 59, 47, 0.35), 0 0 30px rgba(255, 59, 47, 0.15); }
-  50% { box-shadow: 0 0 25px rgba(255, 59, 47, 0.6), 0 0 50px rgba(255, 59, 47, 0.3); }
-}
+/* Same glow as before, but the pulse fades a pre-drawn shadow layer (opacity only) instead of repainting box-shadow every frame */
+@keyframes glow-pulse { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 .f-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; min-width: 220px; max-width: 100%;
   padding: 0.85rem 1.5rem; border: none; border-radius: 0.5rem; font-size: 0.95rem; font-weight: 600; cursor: pointer; text-decoration: none;
-  transition: transform 0.3s ease, background-color 0.2s ease; }
-.f-btn:hover { transform: translateY(-2px); }
-.f-btn:active { transform: translateY(0); }
-.f-btn-primary { background: var(--f-accent); color: #fff; animation: glow-pulse 2s ease-in-out infinite; }
-.f-btn-primary:hover { background: var(--f-accent-ink); }
+  transition: transform 160ms var(--f-ease-out), background-color 200ms ease, border-color 200ms ease;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media (hover: hover) and (pointer: fine) { .f-btn:hover { transform: translateY(-2px); } }
+.f-btn:active { transform: scale(0.97); transition-duration: 100ms; }
+.f-btn-primary { position: relative; background: var(--f-accent); color: #fff; box-shadow: 0 0 15px rgba(255, 59, 47, 0.35), 0 0 30px rgba(255, 59, 47, 0.15); }
+.f-btn-primary::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 25px rgba(255, 59, 47, 0.6), 0 0 50px rgba(255, 59, 47, 0.3); opacity: 0; animation: glow-pulse 2.4s ease-in-out infinite; }
+/* Inside the quiz the button is pressed on every step: keep the glow, drop the pulse */
+.f-quiz .f-btn-primary::after { animation: none; }
+@media (hover: hover) and (pointer: fine) { .f-btn-primary:hover { background: var(--f-accent-ink); } }
 .f-btn-secondary { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,0.5); }
-.f-btn-secondary:hover { background: rgba(255,255,255,0.15); border-color: #fff; }
+@media (hover: hover) and (pointer: fine) { .f-btn-secondary:hover { background: rgba(255,255,255,0.15); border-color: #fff; } }
 .f-btn-whatsapp { background: #25D366; color: #052e16; }
-.f-btn-whatsapp:hover { background: #1ebe5a; }
-.f-btn[disabled] { opacity: 0.45; cursor: not-allowed; animation: none; }
+@media (hover: hover) and (pointer: fine) { .f-btn-whatsapp:hover { background: #1ebe5a; } }
+.f-btn[disabled] { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+.f-btn[disabled]::after { animation: none; }
 .f-btn-block { width: 100%; }
 .f-micro { margin-top: 0.75rem; font-size: 0.875rem; color: var(--f-ink-muted); }
 .f-trust { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.9rem; font-size: 0.85rem; color: var(--f-ink-muted); }
-@media (prefers-reduced-motion: reduce) { .f-btn-primary { animation: none; box-shadow: 0 0 20px rgba(255, 59, 47, 0.4); } }
+@media (prefers-reduced-motion: reduce) { .f-btn-primary::after { animation: none; } .f-btn-primary { box-shadow: 0 0 20px rgba(255, 59, 47, 0.4); } }
 
 /* Hero additions */
 .f-hero-glow { position: relative; display: block; width: max-content; margin: 0 auto 2rem; }
@@ -98,9 +108,10 @@
 .f-options { display: flex; flex-direction: column; gap: 0.7rem; margin-top: 1rem; }
 .f-option { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 3.4rem; padding: 0.85rem 1.1rem; text-align: right;
   background: rgba(255,255,255,0.06); color: #fff; border: 1px solid rgba(255,255,255,0.15); border-radius: 0.6rem; font-size: 1rem; font-weight: 500; cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease; }
-.f-option:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(143, 163, 255, 0.7); }
-.f-option:active { transform: scale(0.99); }
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 160ms var(--f-ease-out);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media (hover: hover) and (pointer: fine) { .f-option:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(143, 163, 255, 0.7); } }
+.f-option:active { transform: scale(0.98); transition-duration: 100ms; }
 .f-option.selected { background: #fff; color: var(--f-blue-ink); border-color: var(--f-accent); font-weight: 700; }
 .f-option .box { flex: none; width: 1.4rem; height: 1.4rem; border-radius: 0.35rem; border: 2px solid currentColor; display: inline-flex; align-items: center; justify-content: center; opacity: 0.6; }
 .f-option.selected .box { background: var(--f-accent); border-color: var(--f-accent); color: #fff; opacity: 1; }
@@ -151,15 +162,21 @@
 /* Sticky mobile CTA */
 .f-sticky { position: fixed; bottom: 0; right: 0; left: 0; z-index: 60; padding: 0.7rem var(--f-gutter) calc(0.7rem + env(safe-area-inset-bottom));
   background: rgba(10, 12, 20, 0.95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid rgba(255,255,255,0.08);
-  transform: translateY(110%); transition: transform 0.25s ease; }
+  transform: translateY(110%); transition: transform 300ms var(--f-ease-drawer); }
 .f-sticky.show { transform: translateY(0); }
 .f-sticky .f-btn { width: 100%; }
 
 /* Reveal on scroll (content visible without script) */
 .f-reveal { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .js .f-reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease-out, transform 0.7s ease-out; }
+  .js .f-reveal { opacity: 0; transform: translateY(16px); transition: opacity 500ms var(--f-ease-out), transform 500ms var(--f-ease-out); }
   .js .f-reveal.in { opacity: 1; transform: none; }
+  /* Cards inside a section arrive one after another, 60ms apart */
+  .js .f-reveal :is(.f-grid-2, .f-grid-3, .f-rules, .f-timeline, .f-checks, .f-quotes) > * { opacity: 0; transform: translateY(8px); transition: opacity 400ms var(--f-ease-out), transform 400ms var(--f-ease-out), border-color 200ms ease, box-shadow 200ms ease; }
+  .js .f-reveal.in :is(.f-grid-2, .f-grid-3, .f-rules, .f-timeline, .f-checks, .f-quotes) > * { opacity: 1; transform: none; }
+  .js .f-reveal.in :is(.f-grid-2, .f-grid-3, .f-rules, .f-timeline, .f-checks, .f-quotes) > :nth-child(2) { transition-delay: 60ms, 60ms, 0ms, 0ms; }
+  .js .f-reveal.in :is(.f-grid-2, .f-grid-3, .f-rules, .f-timeline, .f-checks, .f-quotes) > :nth-child(3) { transition-delay: 120ms, 120ms, 0ms, 0ms; }
+  .js .f-reveal.in :is(.f-grid-2, .f-grid-3, .f-rules, .f-timeline, .f-checks, .f-quotes) > :nth-child(n+4) { transition-delay: 180ms, 180ms, 0ms, 0ms; }
 }
 
 /* ---------- Quiz page ---------- */
@@ -168,7 +185,19 @@
 .f-brand { font-weight: 700; color: #fff; font-size: 1.1rem; }
 .f-quiz-back { background: none; border: 0; color: var(--f-ink-soft); font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; padding: 0.5rem; }
 .f-progress { height: 6px; background: rgba(255,255,255,0.12); margin: 0 var(--f-gutter); border-radius: 3px; overflow: hidden; }
-.f-progress > span { display: block; height: 100%; background: var(--f-accent); transition: width 0.3s ease; }
+/* Progress fills with transform (no layout work); origin is the right edge because the page is RTL */
+.f-progress > span { display: block; height: 100%; background: var(--f-accent); transform-origin: right center; transition: transform 300ms var(--f-ease-out); }
+
+/* Each quiz step eases in, so a tap never snaps the screen to new content */
+@keyframes f-step-in { from { opacity: 0; transform: translateY(8px); } }
+.f-quiz-body > * { animation: f-step-in 240ms var(--f-ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  @keyframes f-step-fade { from { opacity: 0; } }
+  .f-quiz-body > * { animation-name: f-step-fade; }
+  .f-sticky { transition: opacity 200ms ease; transform: none; opacity: 0; pointer-events: none; }
+  .f-sticky.show { opacity: 1; pointer-events: auto; }
+  .f-progress > span { transition: none; }
+}
 .f-progress-label { padding: 0.5rem var(--f-gutter) 0; font-size: 0.85rem; color: var(--f-ink-muted); }
 .f-quiz-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 1.5rem var(--f-gutter) 3rem; max-width: 640px; width: 100%; margin: 0 auto; }
 .f-quiz-q { font-size: clamp(1.4rem, 4.5vw, 1.9rem); font-weight: 600; color: #fff; line-height: 1.35; margin-bottom: 0.5rem; }
@@ -262,3 +291,120 @@
   .f-hero-cta .f-cta { width: 100%; }
   .f-guarantee-card { padding: 2rem 1.25rem; margin-bottom: 3.5rem; }
 }
+
+/* ---------- De-slop pass: one big photo, bigger headline, fewer matching card grids ---------- */
+.funnel .hero-section { align-items: center; }
+.f-hero { width: 100%; max-width: 1160px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 3.5rem; align-items: center; }
+.f-hero-text { text-align: right; }
+.f-hero-photo { position: relative; margin: 0; grid-column: 2; grid-row: 1; border-radius: 1.5rem; overflow: hidden;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.55), 0 0 80px rgba(44, 70, 200, 0.35); }
+.f-hero-photo img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 100%; }
+.f-hero-photo figcaption { position: absolute; inset-inline: 0; bottom: 0; padding: 3rem 1.4rem 1.2rem; display: flex; flex-direction: column; gap: 0.15rem;
+  background: linear-gradient(180deg, transparent 0%, rgba(10, 12, 20, 0.85) 100%); text-align: right; }
+.f-hero-photo figcaption strong { color: #fff; font-size: 1.15rem; font-weight: 700; }
+.f-hero-photo figcaption span { color: rgba(255, 255, 255, 0.78); font-size: 0.9rem; }
+.f-hero-text { grid-column: 1; grid-row: 1; }
+.funnel .f-hero-title { margin: 0; max-width: none; font-size: clamp(2.35rem, 4.6vw, 3.9rem); line-height: 1.18; font-weight: 800; letter-spacing: 0; }
+.f-hero-text .f-hero-cta { justify-items: start; margin: 2rem 0 1.5rem; }
+.f-hero-text .f-hero-cta .f-cta { justify-items: start; }
+.f-hero-text .f-cta-sub { text-align: right; margin: 0; }
+.f-hero-text .f-hero-lede { margin: 0; max-width: 34rem; font-size: 1.05rem; line-height: 1.8; }
+.f-hero-text .f-rating { justify-content: flex-start; }
+
+@media (max-width: 860px) {
+  .f-hero { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .f-hero-photo, .f-hero-text { grid-column: 1; }
+  .f-hero-text { grid-row: 2; }
+  .f-hero-photo img { aspect-ratio: 5 / 4; }
+  .f-hero-text .f-hero-cta, .f-hero-text .f-hero-cta .f-cta { justify-items: stretch; }
+  .f-hero-text .f-cta-sub { text-align: center; margin: 0 auto; }
+  .f-hero-text .f-hero-cta .f-trust { justify-content: center; }
+}
+@media (max-width: 640px) {
+  .funnel .hero-section { padding-top: 5rem; }
+  .funnel .f-hero-title { font-size: clamp(2.1rem, 9vw, 2.6rem); }
+  .f-hero-text .f-hero-cta { margin: 1.5rem 0 1.25rem; }
+}
+
+/* Symptoms: a ruled list, not six cards */
+.f-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
+.f-rules > li { padding: 1.4rem 0; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+@media (max-width: 767px) { .f-rules { grid-template-columns: minmax(0, 1fr); } }
+
+/* Program steps: a timeline */
+.f-timeline { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; counter-reset: none; }
+.f-timeline::before { content: ''; position: absolute; top: 22px; inset-inline: 22px; height: 2px; background: linear-gradient(90deg, rgba(143,163,255,0.15), rgba(143,163,255,0.6), rgba(143,163,255,0.15)); }
+.f-timeline li { position: relative; }
+.f-timeline .dot { position: relative; z-index: 1; width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: #16266E; border: 2px solid var(--f-blue-light); color: #fff; margin-bottom: 1rem; }
+.f-timeline .when { color: var(--f-blue-light); font-weight: 700; font-size: 0.85rem; margin-bottom: 0.25rem; }
+.f-timeline h3 { color: #fff; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.4rem; }
+.f-timeline li > p:last-child { color: rgba(255, 255, 255, 0.72); line-height: 1.75; }
+@media (max-width: 767px) {
+  .f-timeline { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; padding-inline-start: 0; }
+  .f-timeline::before { top: 22px; bottom: 22px; inset-inline: auto; right: 22px; width: 2px; height: auto; background: rgba(143,163,255,0.35); }
+  .f-timeline li { padding-inline-start: 4rem; }
+  .f-timeline .dot { position: absolute; right: 0; top: 0; margin: 0; }
+}
+
+/* What you get: a compact checklist */
+.f-checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 2rem; max-width: 960px; margin: 0 auto; }
+.f-checks li { display: flex; align-items: center; gap: 0.8rem; color: #fff; font-size: 1.05rem; font-weight: 600; padding: 0.9rem 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.f-checks svg { flex: none; color: var(--f-blue-light); }
+@media (max-width: 860px) { .f-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .f-checks { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+
+/* Doctor: text only now that the photo leads the page */
+.funnel .f-doctor { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+.f-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 640px) { .f-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Reviews: swipe on phones, two columns on wide screens */
+.f-quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+@media (max-width: 767px) {
+  .f-quotes { display: flex; gap: 0.9rem; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--f-gutter) * -1); padding: 0.25rem var(--f-gutter) 1rem; scrollbar-width: none; }
+  .f-quotes::-webkit-scrollbar { display: none; }
+  .f-quotes > * { flex: 0 0 86%; scroll-snap-align: center; }
+}
+
+/* Readability pass: fewer words, larger type, stronger contrast */
+.funnel .body-large { font-size: 1.15rem; line-height: 1.75; }
+.funnel .heading-1 { font-size: clamp(1.75rem, 5.5vw, 2.4rem); font-weight: 800; line-height: 1.3; }
+.f-section-head { margin-bottom: 2.25rem; }
+.f-section-head .body-large, .f-doctor .body-large, .f-hero-text .f-hero-lede { color: rgba(255, 255, 255, 0.92); }
+.f-cta-sub { font-size: 1rem; color: rgba(255, 255, 255, 0.88); }
+.f-trust, .f-rating { font-size: 0.95rem; color: rgba(255, 255, 255, 0.82); }
+.f-pair .pain { font-size: 1.15rem; color: #fff; }
+.f-rules > li { padding: 1.1rem 0; }
+.f-timeline h3 { font-size: 1.3rem; }
+.f-timeline .when { font-size: 0.95rem; }
+.f-timeline li > p:last-child { color: rgba(255, 255, 255, 0.9); font-size: 1.08rem; }
+.f-checks li { font-size: 1.12rem; }
+.f-facts strong { font-size: 1.5rem; }
+.f-facts span { color: rgba(255, 255, 255, 0.85); font-size: 1rem; }
+.f-card p, .f-quote blockquote { color: rgba(255, 255, 255, 0.9); font-size: 1.05rem; }
+.f-quote footer span { color: rgba(255, 255, 255, 0.75); }
+.f-fit-col li { font-size: 1.08rem; color: #fff; }
+.f-fit-col h3 { font-size: 1.3rem; }
+.f-faq .trigger { font-size: 1.12rem; }
+.f-faq .content { font-size: 1.05rem; color: rgba(255, 255, 255, 0.9); }
+.f-guarantee, .f-call-note { font-size: 1.05rem; }
+.f-hero-photo figcaption span { font-size: 0.98rem; color: rgba(255, 255, 255, 0.9); }
+.funnel .footer-executive .body-small { font-size: 0.95rem; color: rgba(255, 255, 255, 0.75) !important; }
+
+/* Reviews: one at a time, arrows loop back to the first */
+.f-review { max-width: 640px; margin: 0 auto; touch-action: pan-y; }
+.f-review .f-quote { min-height: 17rem; animation: f-step-in 260ms var(--f-ease-out); }
+.f-review .f-quote blockquote { font-size: 1.15rem; line-height: 1.85; }
+.f-review-nav { display: flex; align-items: center; justify-content: center; gap: 1.25rem; margin-top: 1.25rem; }
+.f-review-btn { width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.25); color: #fff;
+  transition: transform 160ms var(--f-ease-out), background-color 150ms ease; -webkit-tap-highlight-color: transparent; }
+.f-review-btn:active { transform: scale(0.94); }
+@media (hover: hover) and (pointer: fine) { .f-review-btn:hover { background: rgba(255,255,255,0.16); } }
+.f-review-dots { display: inline-flex; gap: 0.45rem; }
+.f-review-dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.3); transition: background-color 200ms ease, transform 200ms var(--f-ease-out); }
+.f-review-dots span.on { background: #fff; transform: scale(1.25); }
+.funnel .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .f-review .f-quote { animation-name: f-step-fade; } }
+.f-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }

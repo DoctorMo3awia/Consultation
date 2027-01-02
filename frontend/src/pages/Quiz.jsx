@@ -106,6 +106,8 @@ const Quiz = () => {
 
   const submitContact = (e) => {
     e.preventDefault();
+    const trap = e.currentTarget.elements.namedItem('website');
+    const isBot = Boolean(trap && trap.value);
     const errs = {};
     if (contact.name.trim().length < 2) errs.name = 'اكتب اسمك';
     const phone = normalizePhone(contact.phone, contact.country);
@@ -131,7 +133,7 @@ const Quiz = () => {
     clarityEvent('form_submitted');
     track('quiz_complete', { qualified: result.qualified, score: result.score });
     track('Lead', { content_name: result.qualified ? 'qualified' : 'not_qualified', value: result.qualified ? LEAD_VALUE_AED : 0, currency: 'AED' });
-    deliverLead(newLead);
+    if (!isBot) deliverLead(newLead);
   };
 
   const openCalendly = () => {
@@ -141,7 +143,7 @@ const Quiz = () => {
 
   return (
     <div className="funnel f-quiz" data-testid="quiz-page">
-      <div className="f-quiz-top">
+      <header className="f-quiz-top">
         <div className="f-brand">دكتور معاوية</div>
         {!done && (
           <button type="button" className="f-quiz-back" onClick={goBack} aria-label="رجوع">
@@ -149,15 +151,15 @@ const Quiz = () => {
             رجوع
           </button>
         )}
-      </div>
-      <div className="f-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
-        <span style={{ width: `${progress}%` }} />
+      </header>
+      <div className="f-progress" role="progressbar" aria-label="تقدم التقييم" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+        <span style={{ transform: `scaleX(${progress / 100})` }} />
       </div>
       <p className="f-progress-label">
         {done ? 'اكتمل التقييم' : `السؤال ${Math.min(step + 1, TOTAL_STEPS)} من ${TOTAL_STEPS}`}
       </p>
 
-      <div className="f-quiz-body">
+      <main className="f-quiz-body">
         {notFit ? (
           <NotFit onHome={() => navigate('/')} />
         ) : lead && !lead.qualified ? (
@@ -166,8 +168,8 @@ const Quiz = () => {
           <Result lead={lead} onCalendly={openCalendly} />
         ) : isContactStep ? (
           <form onSubmit={submitContact} noValidate>
-            <h2 className="f-quiz-q">آخر خطوة: وين نرسل لك النتيجة؟</h2>
-            <p className="f-quiz-hint">بتشوف النتيجة فوراً، ولو البرنامج مناسب ليك بتحجز مكالمة تعريفية مع د. معاوية مباشرة.</p>
+            <h1 className="f-quiz-q">الخطوة الأخيرة: أين نرسل لك النتيجة؟</h1>
+            <p className="f-quiz-hint">ستظهر النتيجة فوراً، وإن كان البرنامج مناسباً لك تحجز مكالمة تعريفية مع د. معاوية مباشرة.</p>
             <div className="f-field">
               <label htmlFor="lead-name">اسمك</label>
               <input
@@ -206,19 +208,20 @@ const Quiz = () => {
                   data-testid="lead-phone"
                 />
               </div>
-              {phonePreview.e164 && !errors.phone && <small className="ok">بنتواصل معك على: <span dir="ltr">{phonePreview.display}</span></small>}
+              {phonePreview.e164 && !errors.phone && <small className="ok">سنتواصل معك على: <span dir="ltr">{phonePreview.display}</span></small>}
               {!phonePreview.e164 && !errors.phone && <small>{(COUNTRIES.find((c) => c.code === contact.country) || {}).hint}</small>}
               {errors.phone && <span className="err" role="alert">{errors.phone}</span>}
             </div>
             <button type="submit" className="f-btn f-btn-primary f-btn-block f-quiz-next" data-testid="lead-submit">
-              شوف نتيجتي
+              اعرض نتيجتي
               <ArrowLeft size={20} aria-hidden="true" />
             </button>
-            <p className="f-consent">بإرسال بياناتك بتوافق إننا نتواصل معك بخصوص البرنامج. ما بنشارك بياناتك مع أي طرف تالت.</p>
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="f-trap" />
+            <p className="f-consent">بإرسال بياناتك توافق على أن يتواصل معك د. معاوية أو فريقه عبر واتساب بخصوص طلبك فقط، ويمكنك طلب إيقاف الرسائل في أي وقت. لا نشارك بياناتك مع أي طرف ثالث.</p>
           </form>
         ) : (
           <div key={question.id}>
-            <h2 className="f-quiz-q">{question.title}</h2>
+            <h1 className="f-quiz-q">{question.title}</h1>
             {question.hint && <p className="f-quiz-hint">{question.hint}</p>}
             <div className="f-options" role={question.multiple ? 'group' : 'radiogroup'} aria-label={question.title}>
               {question.options.map((opt) => {
@@ -247,7 +250,7 @@ const Quiz = () => {
             )}
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 };
@@ -293,30 +296,30 @@ const Result = ({ lead, onCalendly }) => {
 
   return (
       <div className="f-result" data-testid="result-qualified">
-        <h2 className="f-quiz-q">{firstName}، البرنامج مناسب ليك</h2>
+        <h1 className="f-quiz-q">{firstName}، البرنامج مناسب لك</h1>
         <p className="f-lead">
-          إجاباتك بتطابق الحالات اللي بشتغل عليها وبنحقق فيها أفضل النتائج. أغلب اللي زيك بيكون السبب خلل هرموني أيضي بيبان في التحاليل لمن نقراها صح. {lead.hot ? 'وبما إنك جاهز تبدأ خلال أسبوع، بنقدر نحجز ليك مكان في الدفعة الجاية.' : 'الخطوة الجاية بسيطة: احجز مكالمة تعريفية قصيرة مع د. معاوية.'}
+          إجاباتك تطابق الحالات التي أعمل عليها ونحقق فيها أفضل النتائج. وفي أغلب الحالات المشابهة يكون السبب خللاً هرمونياً أيضياً يظهر في التحاليل عند قراءتها بشكل صحيح. {lead.hot ? 'وبما أنك مستعد للبدء خلال أسبوع، يمكننا حجز مكان لك في الدفعة القادمة.' : 'الخطوة التالية بسيطة: احجز مكالمة تعريفية قصيرة مع د. معاوية.'}
         </p>
         <div className="f-price-card" data-testid="result-stack">
-          <p className="f-price-kicker">برنامج لمدة 90 يوم بإشراف دكتور معاوية، كل خطوة فيه مبنية على الأدلة العلمية</p>
+          <p className="f-price-kicker">برنامج لمدة 90 يوماً بإشراف د. معاوية، كل خطوة فيه مبنية على الأدلة العلمية</p>
           <ul className="f-stack">
-            {['تحليل وظيفي لتحاليلك بالمدى الوظيفي', 'خطة تغذية علاجية مخصصة', 'بروتوكول نمط حياة ونوم', 'بروتوكول مكملات', 'متابعة طبية كل أسبوعين لمدة 90 يوم', 'متابعة واتساب طول البرنامج'].map((item) => (
+            {['تحليل وظيفي لتحاليلك بالمدى الوظيفي', 'خطة تغذية علاجية مخصصة', 'بروتوكول نمط حياة ونوم', 'بروتوكول مكملات', 'متابعة طبية كل أسبوعين لمدة 90 يوماً', 'متابعة عبر واتساب طوال البرنامج'].map((item) => (
               <li key={item}><Check size={18} aria-hidden="true" /><span>{item}</span></li>
             ))}
           </ul>
-          <p className="f-price-note">التفاصيل والتكلفة بنشرحها ليك في المكالمة · ضمان استرجاع 30 يوم · عدد محدود من الأماكن</p>
+          <p className="f-price-note">نشرح التفاصيل والتكلفة في المكالمة · ضمان استرداد لمدة 30 يوماً · عدد محدود من الأماكن</p>
         </div>
         <ul className="f-result-steps">
-          <li><Check size={20} aria-hidden="true" /><span>اختار وقت يناسبك من التقويم تحت واحجز مكالمتك التعريفية مع د. معاوية.</span></li>
-          <li><Check size={20} aria-hidden="true" /><span>في المكالمة بنراجع معك إجاباتك، بنجاوب أسئلتك، وبنحدد ليك البداية.</span></li>
-          <li><Check size={20} aria-hidden="true" /><span>لمن تقرر تبدأ، بتعمل تحاليلك في أقرب مختبر وبنبدأ التحليل والخطة.</span></li>
+          <li><Check size={20} aria-hidden="true" /><span>اختر وقتاً يناسبك من التقويم أدناه واحجز مكالمتك التعريفية مع د. معاوية.</span></li>
+          <li><Check size={20} aria-hidden="true" /><span>في المكالمة نراجع إجاباتك، ونجيب عن أسئلتك، ونحدد لك نقطة البداية.</span></li>
+          <li><Check size={20} aria-hidden="true" /><span>عندما تقرر البدء، تجري تحاليلك في أقرب مختبر ونبدأ التحليل والخطة.</span></li>
         </ul>
         <button type="button" className="f-btn f-btn-primary f-btn-block" onClick={onCalendly} data-testid="result-calendly-btn">
           <CalendarCheck size={20} aria-hidden="true" />
           احجز مكالمتك التعريفية
           <ExternalLink size={16} aria-hidden="true" />
         </button>
-        {calendlyState !== 'failed' && <p className="f-or">أو اختار وقتك مباشرة من هنا</p>}
+        {calendlyState !== 'failed' && <p className="f-or">أو اختر وقتك مباشرة من هنا</p>}
         <div className={`f-calendly ${calendlyState}`} data-testid="result-calendly" ref={calendlyRef}>
           <iframe
             title="حجز مكالمة تعريفية مع د. معاوية"
@@ -325,7 +328,7 @@ const Result = ({ lead, onCalendly }) => {
           />
           {calendlyState === 'loading' && <p className="note">جاري تحميل التقويم...</p>}
         </div>
-        <p className="f-trust"><Shield size={13} aria-hidden="true" /><span>مكالمة قصيرة مع د. معاوية · بدون بيع مباشر · لو البرنامج مش مناسب ليك بنقولها بوضوح</span></p>
+        <p className="f-trust"><Shield size={13} aria-hidden="true" /><span>مكالمة قصيرة مع د. معاوية · بلا بيع مباشر · وإن لم يكن البرنامج مناسباً لك نخبرك بوضوح</span></p>
       </div>
     );
 };
@@ -337,8 +340,8 @@ const NotFit = ({ onHome }) => {
   useEffect(() => { clarityEvent('not_fit_shown'); }, []);
   return (
   <div className="f-result" data-testid="result-not-qualified">
-    <h2 className="f-quiz-q">شكراً على صراحتك</h2>
-    <p className="f-lead">البرنامج حالياً ما مناسب ليك، لكن تقدر تبدأ بخطوة أبسط:</p>
+    <h1 className="f-quiz-q">شكراً على صراحتك</h1>
+    <p className="f-lead">البرنامج غير مناسب لك حالياً، لكن يمكنك البدء بخطوة أبسط:</p>
     <a className="f-btn f-btn-primary f-btn-block" href={LINKS.guide} target="_blank" rel="noopener noreferrer" data-testid="notfit-guide" onClick={() => track('guide_click')}>
       دليل التغذية
     </a>

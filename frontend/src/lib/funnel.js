@@ -37,82 +37,82 @@ export const QUESTIONS = [
   },
   {
     id: 'complaints',
-    title: 'شو أكتر حاجة مزعجاك هسي؟',
-    hint: 'اختار كل اللي ينطبق عليك',
+    title: 'ما أكثر ما يزعجك الآن؟',
+    hint: 'اختر كل ما ينطبق عليك',
     multiple: true,
     maxScore: 3,
     options: [
       { value: 'energy', label: 'طاقة منخفضة وتركيز ضعيف رغم النوم', score: 1 },
-      { value: 'belly', label: 'كرش ودهون بطن مش بتنزل رغم المحاولات', score: 1 },
-      { value: 'sleep', label: 'نوم متقطع وبصحى تعبان', score: 1 },
+      { value: 'belly', label: 'دهون بطن لا تنزل رغم المحاولات', score: 1 },
+      { value: 'sleep', label: 'نوم متقطع وأستيقظ متعباً', score: 1 },
       { value: 'mood', label: 'توتر مستمر وتقلب في المزاج', score: 1 },
-      { value: 'labs-abnormal', label: 'تحاليلي فيها كلسترول أو سكر أو كبد دهني', score: 1 },
-      { value: 'labs-normal', label: 'تحاليلي "طبيعية" بس حاسس إني مش طبيعي', score: 1 },
+      { value: 'labs-abnormal', label: 'تحاليلي فيها كوليسترول أو سكر أو كبد دهني', score: 1 },
+      { value: 'labs-normal', label: 'تحاليلي "طبيعية" لكني لا أشعر أني بخير', score: 1 },
     ],
   },
   {
     id: 'duration',
-    title: 'من متى وانت بتحس بالأعراض دي؟',
+    title: 'منذ متى تشعر بهذه الأعراض؟',
     options: [
-      { value: 'lt3m', label: 'أقل من 3 شهور', score: 1 },
-      { value: '3-12m', label: 'من 3 شهور لسنة', score: 2 },
-      { value: 'gt1y', label: 'أكتر من سنة', score: 2 },
+      { value: 'lt3m', label: 'أقل من 3 أشهر', score: 1 },
+      { value: '3-12m', label: 'من 3 أشهر إلى سنة', score: 2 },
+      { value: 'gt1y', label: 'أكثر من سنة', score: 2 },
     ],
   },
   {
     id: 'tried',
-    title: 'شو جربت قبل كدا؟',
+    title: 'ماذا جربت من قبل؟',
     options: [
-      { value: 'diet-gym', label: 'دايت أو جيم بدون نتيجة بتدوم', score: 2 },
+      { value: 'diet-gym', label: 'حمية أو نادٍ رياضي بلا نتيجة دائمة', score: 2 },
       { value: 'coach', label: 'مدرب أو أخصائي تغذية', score: 2 },
-      { value: 'many', label: 'برامج كتيرة وما استمريت', score: 2 },
-      { value: 'nothing', label: 'ولا حاجة، دي أول خطوة جدية', score: 1 },
+      { value: 'many', label: 'برامج كثيرة ولم أستمر', score: 2 },
+      { value: 'nothing', label: 'لا شيء، هذه أول خطوة جدية', score: 1 },
     ],
   },
   {
     id: 'work',
-    title: 'طبيعة شغلك؟',
+    title: 'ما طبيعة عملك؟',
     options: [
       { value: 'owner', label: 'صاحب عمل أو رائد أعمال', score: 3 },
       { value: 'manager', label: 'مدير أو منصب قيادي', score: 3 },
       { value: 'employee', label: 'موظف بدوام كامل', score: 2 },
-      { value: 'student', label: 'طالب أو بدون شغل هسي', score: 0, flag: 'student' },
+      { value: 'student', label: 'طالب أو بلا عمل حالياً', score: 0, flag: 'student' },
     ],
   },
   {
     id: 'labs',
-    title: 'عندك تحاليل دم من آخر 6 شهور؟',
+    title: 'هل لديك تحاليل دم من آخر 6 أشهر؟',
     options: [
-      { value: 'yes', label: 'أيوة، عندي تحاليل حديثة', score: 1 },
-      { value: 'no', label: 'لا، ما عملت تحاليل من فترة', score: 1 },
-      { value: 'unsure', label: 'مش متأكد', score: 1 },
+      { value: 'yes', label: 'نعم، لدي تحاليل حديثة', score: 1 },
+      { value: 'no', label: 'لا، لم أُجرِ تحاليل منذ فترة', score: 1 },
+      { value: 'unsure', label: 'لست متأكداً', score: 1 },
     ],
   },
   {
     id: 'readiness',
-    title: 'هل انت جاهز تستثمر في حل المشكلة الآن، ولا بس بتجمع معلومات؟',
+    title: 'هل أنت مستعد للاستثمار في حل المشكلة الآن، أم تجمع المعلومات فقط؟',
     options: [
-      { value: 'ready', label: 'نعم، جاهز أستثمر الآن', score: 4 },
+      { value: 'ready', label: 'نعم، مستعد للاستثمار الآن', score: 4 },
       // exit: ends the quiz on this answer and shows the not-a-fit screen; booking is never reached.
-      { value: 'no', label: 'لا، بس بجمع معلومات', score: 0, flag: 'not-ready', exit: true },
+      { value: 'no', label: 'لا، أجمع المعلومات فقط', score: 0, flag: 'not-ready', exit: true },
     ],
   },
   {
     id: 'timing',
-    title: 'متى تريد تبدأ؟',
+    title: 'متى تريد أن تبدأ؟',
     options: [
       { value: 'week', label: 'خلال أسبوع', score: 3 },
       { value: 'month', label: 'خلال شهر', score: 2 },
-      { value: 'browsing', label: 'لسه بستكشف', score: 0 },
+      { value: 'browsing', label: 'ما زلت أستكشف', score: 0 },
     ],
   },
   {
     id: 'location',
-    title: 'وين ساكن؟',
+    title: 'أين تقيم؟',
     options: [
       { value: 'uae', label: 'الإمارات', score: 1 },
       { value: 'ksa', label: 'السعودية', score: 1 },
-      { value: 'gcc', label: 'دولة خليجية تانية', score: 1 },
+      { value: 'gcc', label: 'دولة خليجية أخرى', score: 1 },
       { value: 'other', label: 'خارج الخليج', score: 0 },
     ],
   },
@@ -220,13 +220,13 @@ export function clarityEvent(name) {
 export function buildWhatsAppMessage(lead) {
   const lines = [
     `السلام عليكم دكتور معاوية، أنا ${lead.name}.`,
-    'كملت التقييم على الموقع ودي إجاباتي:',
+    'أكملت التقييم على الموقع، وهذه إجاباتي:',
   ];
   QUESTIONS.forEach((q) => {
     const label = labelFor(q.id, lead.answers[q.id]);
     if (label) lines.push(`• ${q.title} ${label}`);
   });
-  lines.push('', 'أريد أعرف الخطوة الجاية عشان أنضم للبرنامج.');
+  lines.push('', 'أريد معرفة الخطوة التالية للانضمام إلى البرنامج.');
   return lines.join('\n');
 }
 
@@ -343,7 +343,7 @@ export function normalizePhone(raw, countryCode) {
 
   local = local.replace(/^0+/, '');
   const country = COUNTRIES.find((c) => c.code === code);
-  if (!country) return { error: 'اختار الدولة' };
+  if (!country) return { error: 'اختر الدولة' };
   if (!country.rule.test(local)) return { error: `رقم ${country.name} غير صحيح: ${country.hint}` };
   return { e164: `+${code}${local}`, display: `+${code} ${local}` };
 }
